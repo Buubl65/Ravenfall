@@ -681,7 +681,7 @@ GameObject:
   - component: {fileID: 513424634}
   - component: {fileID: 513424633}
   - component: {fileID: 513424632}
-  - component: {fileID: 513424631}
+  - component: {fileID: 513424636}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -689,18 +689,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &513424631
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513424630}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b854274b5d44c9146b67aa698be9d0c8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Door
 --- !u!65 &513424632
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -794,6 +782,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &513424636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513424630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfffb387a5ffd3041b049d3564c61766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenableDoor
+  openText: "\u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438"
 --- !u!1 &707752747
 GameObject:
   m_ObjectHideFlags: 0

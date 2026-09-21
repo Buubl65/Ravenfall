@@ -1,14 +1,10 @@
 using UnityEngine;
 
-public class Door : MonoBehaviour, IInteractable
+public abstract class Door : MonoBehaviour, IInteractable
 {
-    public void Interact()
-    {
-        Debug.Log("Двері відкриті");
-    }
+    [SerializeField] protected string openText = "Відкрити";
 
-    public string GetInteractionText()
-    {
-        return "Відкрити";
-    }
+    public abstract void Interact();
+
+    public abstract string GetInteractionText();
 }
