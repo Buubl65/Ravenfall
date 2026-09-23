@@ -9,10 +9,25 @@ public class InteractionSystem : MonoBehaviour
     private IInteractable currentInteractable;
     private InputAction interactAction;
 
+    private PlayerInteractor playerInteractor;
+
     private void Awake()
     {
+        playerInteractor = GetComponent<PlayerInteractor>();
+
         PlayerInput playerInput = GetComponent<PlayerInput>();
-        interactAction = playerInput.actions["Interact"];
+        if (playerInput == null)
+        {
+            Debug.LogError("PlayerInput не знайдено", this);
+            return;
+        }
+
+        interactAction = playerInput.actions.FindAction("Interact");
+
+        if (interactAction == null)
+        {
+            Debug.LogError("Action 'Interact' не знайдено", this);
+        }
     }
 
     private void Update()
@@ -22,7 +37,7 @@ public class InteractionSystem : MonoBehaviour
         if (currentInteractable != null &&
             interactAction.WasPressedThisFrame())
         {
-            currentInteractable.Interact();
+            currentInteractable.Interact(playerInteractor);
         }
     }
 
