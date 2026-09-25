@@ -22,9 +22,12 @@ public class Inventory
         OnItemAdded?.Invoke();
     }
 
-    public bool HasItem(ItemData item)
+    public bool HasItem(ItemData item, int quantity = 1)
     {
-        return _items.ContainsKey(item);
+        return item != null &&
+               quantity > 0 &&
+               _items.TryGetValue(item, out int currentQuantity) &&
+               currentQuantity >= quantity;
     }
 
     public bool RemoveItem(ItemData item, int quantity = 1)

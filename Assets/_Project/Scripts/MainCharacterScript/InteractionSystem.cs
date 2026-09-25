@@ -1,32 +1,60 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class InteractionSystem : MonoBehaviour
+public sealed class InteractionSystem : MonoBehaviour
 {
+    [Header("Interaction")]
     [SerializeField] private float interactionDistance = 2f;
     [SerializeField] private float rayHeight = 1.2f;
+    [SerializeField] private LayerMask interactionLayers = ~0;
 
-    private IInteractable currentInteractable;
-    private InputAction interactAction;
+    private IInteractable _currentInteractable;
+    private InputAction _interactAction;
+    private PlayerInteractor _playerInteractor;
 
-    private PlayerInteractor playerInteractor;
+    public IInteractable CurrentInteractable => _currentInteractable;
 
     private void Awake()
     {
-        playerInteractor = GetComponent<PlayerInteractor>();
+        _playerInteractor = GetComponent<PlayerInteractor>();
 
-        PlayerInput playerInput = GetComponent<PlayerInput>();
-        if (playerInput == null)
+        if (_playerInteractor == null)
         {
-            Debug.LogError("PlayerInput не знайдено", this);
+            Debug.LogError(
+                "PlayerInteractor не знайдено на об'єкті гравця.",
+                this
+            );
+
+            enabled = false;
             return;
         }
 
-        interactAction = playerInput.actions.FindAction("Interact");
+        PlayerInput playerInput = GetComponent<PlayerInput>();
 
-        if (interactAction == null)
+        if (playerInput == null)
         {
-            Debug.LogError("Action 'Interact' не знайдено", this);
+            Debug.LogError(
+                "PlayerInput не знайдено на об'єкті гравця.",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        _interactAction = playerInput.actions.FindAction(
+            "Interact",
+            throwIfNotFound: false
+        );
+
+        if (_interactAction == null)
+        {
+            Debug.LogError(
+                "Input Action 'Interact' не знайдено.",
+                this
+            );
+
+            enabled = false;
         }
     }
 
@@ -34,43 +62,70 @@ public class InteractionSystem : MonoBehaviour
     {
         CheckInteraction();
 
-        if (currentInteractable != null &&
-            interactAction.WasPressedThisFrame())
+        if (_currentInteractable == null)
+            return;
+
+        if (_interactAction.WasPressedThisFrame())
         {
-            currentInteractable.Interact(playerInteractor);
+            _currentInteractable.Interact(_playerInteractor);
         }
     }
 
     private void CheckInteraction()
     {
-        currentInteractable = null;
+        _currentInteractable = null;
 
-        Vector3 origin = transform.position + Vector3.up * rayHeight;
+        Vector3 rayOrigin =
+            transform.position + Vector3.up * rayHeight;
 
-        Ray ray = new Ray(origin, transform.forward);
+        Ray ray = new Ray(
+            rayOrigin,
+            transform.forward
+        );
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
+        if (!Physics.Raycast(
+                ray,
+                out RaycastHit hit,
+                interactionDistance,
+                interactionLayers,
+                QueryTriggerInteraction.Ignore))
         {
-            currentInteractable =
-                hit.collider.GetComponent<IInteractable>();
+            return;
         }
+
+        _currentInteractable = FindInteractable(hit.collider);
+    }
+
+    private IInteractable FindInteractable(Collider hitCollider)
+    {
+        MonoBehaviour[] components =
+            hitCollider.GetComponentsInParent<MonoBehaviour>();
+
+        foreach (MonoBehaviour component in components)
+        {
+            if (component is IInteractable interactable)
+                return interactable;
+        }
+
+        return null;
     }
 
     private void OnDrawGizmosSelected()
     {
-        Vector3 origin = transform.position + Vector3.up * rayHeight;
+        Vector3 rayOrigin =
+            transform.position + Vector3.up * rayHeight;
 
         Gizmos.color = Color.red;
 
-        Gizmos.DrawSphere(origin, 0.05f);
+        Gizmos.DrawSphere(rayOrigin, 0.05f);
 
         Gizmos.DrawLine(
-            origin,
-            origin + transform.forward * interactionDistance
+            rayOrigin,
+            rayOrigin + transform.forward * interactionDistance
         );
 
         Gizmos.DrawSphere(
-            origin + transform.forward * interactionDistance,
+            rayOrigin + transform.forward * interactionDistance,
             0.05f
         );
     }

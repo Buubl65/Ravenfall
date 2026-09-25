@@ -6,8 +6,14 @@ public class InventoryHolder : MonoBehaviour
 
     public Inventory Inventory => _inventory;
 
+    private void Awake()
+    {
+        Initialize();
+    }
+
     public void Initialize()
     {
-        _inventory = new Inventory();
+        if (_inventory == null)
+            _inventory = new Inventory();
     }
 }

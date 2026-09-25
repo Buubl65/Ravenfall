@@ -1,13 +1,14 @@
 using UnityEngine;
 
-public class PlayerInteractor : MonoBehaviour
+[RequireComponent(typeof(InventoryHolder))]
+public sealed class PlayerInteractor : MonoBehaviour, IInteractor
 {
-    private InventoryHolder inventoryHolder;
+    private InventoryHolder _inventoryHolder;
+
+    public Inventory Inventory => _inventoryHolder.Inventory;
 
     private void Awake()
     {
-        inventoryHolder = GetComponent<InventoryHolder>();
+        _inventoryHolder = GetComponent<InventoryHolder>();
     }
-
-    public Inventory Inventory => inventoryHolder.Inventory;
 }
