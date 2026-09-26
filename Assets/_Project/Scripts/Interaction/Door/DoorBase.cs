@@ -42,7 +42,7 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
     {
         if (interactor != null && exitPoint != null)
         {
-            interactor.position = exitPoint.position;
+            interactor.transform.position = exitPoint.position;
         }
     }
 

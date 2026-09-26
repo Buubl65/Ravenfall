@@ -3,7 +3,7 @@ using UnityEngine;
 public class DoorLock : DoorBase
 {
     [SerializeField] private ItemData requiredKey;
-    private KeyChecker keyChecker;
+    private readonly KeyChecker keyChecker;
 
     private bool opened;
 
@@ -17,7 +17,7 @@ public class DoorLock : DoorBase
             return;
         }
 
-        if (!keyChecker.HasKey(interactor, requiredKey))
+        if (!keyChecker.HasKey(interactor.Inventory, requiredKey))
         {
             LockDoor();
             return;

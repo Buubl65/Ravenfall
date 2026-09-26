@@ -1,16 +1,13 @@
 public class KeyChecker
 {
-    public bool HasKey(IInteractor interactor, ItemData key)
+    public bool HasKey(Inventory inventory, ItemData key)
     {
-        if (interactor == null)
+        if (inventory == null)
             return false;
 
         if (key == null)
             return false;
 
-        if (interactor.Inventory == null)
-            return false;
-
-        return interactor.Inventory.HasItem(key);
+        return inventory.HasItem(key);
     }
 }
