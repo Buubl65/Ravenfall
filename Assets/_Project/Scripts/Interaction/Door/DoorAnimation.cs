@@ -1,31 +1,21 @@
+using System.Collections;
 using UnityEngine;
 
 public class DoorAnimation : MonoBehaviour
 {
-    private Animator _animator;
+    public AudioClip Sound;
 
-    [SerializeField] private AudioClip sound;
+    private bool finished;
 
-    private AudioSource _audioSource;
-
-    private bool _isFinished;
-
-    private void Awake()
+    public IEnumerator Play()
     {
-        _animator = GetComponent<Animator>();
-        _audioSource = GetComponent<AudioSource>();
+        finished = false;
+        while (!finished)
+            yield return null;
     }
 
-    public void Open()
+    public void AnimEvent_Finish()
     {
-        if (_isFinished)
-            return;
-
-        _animator.SetTrigger("Open");
-
-        if (sound != null && _audioSource != null)
-            _audioSource.PlayOneShot(sound);
-
-        _isFinished = true;
+        finished = true;
     }
 }

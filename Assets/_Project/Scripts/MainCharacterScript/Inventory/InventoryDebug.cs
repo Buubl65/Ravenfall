@@ -29,12 +29,12 @@ public class InventoryDebug : MonoBehaviour
 
         Debug.Log($"Є предмет в інвентарі: {hasItem}");
 
-        bool removed = inventory.RemoveItem(testItem);
+        //bool removed = inventory.RemoveItem(testItem);
 
-        Debug.Log($"Предмет видалено: {removed}");
+        //Debug.Log($"Предмет видалено: {removed}");
 
-        hasItem = inventory.HasItem(testItem);
+        //hasItem = inventory.HasItem(testItem);
 
-        Debug.Log($"Є предмет після видалення: {hasItem}");
+        //Debug.Log($"Є предмет після видалення: {hasItem}");
     }
 }

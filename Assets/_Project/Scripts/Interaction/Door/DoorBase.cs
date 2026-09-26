@@ -1,10 +1,14 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 public abstract class DoorBase : MonoBehaviour, IInteractable
 {
-    [SerializeField] private DoorAnimation doorAnimation;
-    protected Transform exitPoint;
+    [SerializeField] protected Transform exitPoint;
+    [SerializeField] private DoorAnimation animation;
+
+    public Transform ExitPoint => exitPoint;
+    public DoorAnimation Animation => animation;
+
     public event Action OnDoorOpened;
     public event Action OnDoorLocked;
 
@@ -14,36 +18,26 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
 
     public abstract bool IsLocked();
 
-    protected void OpenDoor()
+    protected virtual void OpenDoor()
     {
-        doorAnimation.Open();
-
+        Debug.Log("Двері відкриті.");
         OnDoorOpened?.Invoke();
     }
 
-    protected void LockDoor()
+    protected virtual void LockDoor()
     {
+        Debug.Log("Двері замкнені.");
         OnDoorLocked?.Invoke();
     }
 
     public string GetInteractionText()
     {
-        if (IsLocked())
-        {
-            return "Двері замкнені.";
-        }
-        else
-        {
-            return "Відкрити двері.";
-        }
+        return IsLocked() ? "Двері замкнені." : "Відкрити двері.";
     }
 
-    protected void TeleportInteractor(Transform exitPoint)
+    protected void TeleportInteractor(Transform target)
     {
-        if (interactor != null && exitPoint != null)
-        {
-            interactor.transform.position = exitPoint.position;
-        }
+        if (interactor != null && target != null)
+            interactor.transform.position = target.position;
     }
-
 }
