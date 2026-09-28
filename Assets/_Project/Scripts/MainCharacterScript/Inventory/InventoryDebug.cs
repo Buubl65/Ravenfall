@@ -17,24 +17,33 @@ public class InventoryDebug : MonoBehaviour
         TestInventory();
     }
 
+    private void Update()
+    {
+        ShowInventory();
+    }
+
     private void TestInventory()
     {
         Inventory inventory = inventoryHolder.Inventory;
 
-        Debug.Log("=== INVENTORY TEST ===");
+        inventory.AddItem(testItem, 2);
+    }
 
-        inventory.AddItem(testItem);
+    private void ShowInventory()
+    {
+        Inventory inventory = inventoryHolder.Inventory;
 
-        bool hasItem = inventory.HasItem(testItem);
+        Debug.Log("=== INVENTORY ===");
 
-        Debug.Log($"Є предмет в інвентарі: {hasItem}");
+        if (inventory.Items.Count == 0)
+        {
+            Debug.Log("Инвентарь пуст.");
+            return;
+        }
 
-        //bool removed = inventory.RemoveItem(testItem);
-
-        //Debug.Log($"Предмет видалено: {removed}");
-
-        //hasItem = inventory.HasItem(testItem);
-
-        //Debug.Log($"Є предмет після видалення: {hasItem}");
+        foreach (var item in inventory.Items)
+        {
+            Debug.Log($"Предмет: {item.Key.ItemName} | Количество: {item.Value}");
+        }
     }
 }
