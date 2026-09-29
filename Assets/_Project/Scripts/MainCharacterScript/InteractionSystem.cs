@@ -11,12 +11,14 @@ public sealed class InteractionSystem : MonoBehaviour
     private IInteractable _currentInteractable;
     private InputAction _interactAction;
     private PlayerInteractor _playerInteractor;
+    private IInteractionPrompter _prompter;
 
     public IInteractable CurrentInteractable => _currentInteractable;
 
     private void Awake()
     {
         _playerInteractor = GetComponent<PlayerInteractor>();
+        _prompter = GetComponent<IInteractionPrompter>();
 
         if (_playerInteractor == null)
         {
@@ -73,6 +75,7 @@ public sealed class InteractionSystem : MonoBehaviour
 
     private void CheckInteraction()
     {
+        IInteractable previous = _currentInteractable;
         _currentInteractable = null;
 
         Vector3 rayOrigin =
@@ -83,17 +86,18 @@ public sealed class InteractionSystem : MonoBehaviour
             transform.forward
         );
 
-        if (!Physics.Raycast(
+        if (Physics.Raycast(
                 ray,
                 out RaycastHit hit,
                 interactionDistance,
                 interactionLayers,
                 QueryTriggerInteraction.Ignore))
         {
-            return;
+            _currentInteractable = FindInteractable(hit.collider);
         }
 
-        _currentInteractable = FindInteractable(hit.collider);
+        if (_currentInteractable != previous)
+            LogInteractionChanged(_currentInteractable);
     }
 
     private IInteractable FindInteractable(Collider hitCollider)
@@ -108,6 +112,17 @@ public sealed class InteractionSystem : MonoBehaviour
         }
 
         return null;
+    }
+
+    private void LogInteractionChanged(IInteractable interactable)
+    {
+        if (_prompter == null)
+            return;
+
+        if (interactable != null)
+            _prompter.Show(interactable.GetInteractionText());
+        else
+            _prompter.Hide();
     }
 
     private void OnDrawGizmosSelected()

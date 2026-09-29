@@ -446,6 +446,7 @@ GameObject:
   - component: {fileID: 213725966}
   - component: {fileID: 213725965}
   - component: {fileID: 213725967}
+  - component: {fileID: 213725968}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Player
@@ -640,7 +641,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 213725956}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 03f4fe3a74eb4374baf77e16c7fd31b6, type: 3}
   m_Name: 
@@ -670,6 +671,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc0d7c6fa37f63245a9d99877b48bb67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
+--- !u!114 &213725968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213725956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ad9a4443c09b9a488e3f00de1e47af6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConsoleInteractionPrompter
 --- !u!1 &303977297
 GameObject:
   m_ObjectHideFlags: 0

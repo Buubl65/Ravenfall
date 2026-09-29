@@ -48,7 +48,7 @@ public class CrossSceneDoor : DoorBase
 
     private CrossSceneDoor FindExitDoor()
     {
-        CrossSceneDoor[] doors = FindObjectsOfType<CrossSceneDoor>();
+        CrossSceneDoor[] doors = FindObjectsByType<CrossSceneDoor>();
         foreach (var door in doors)
         {
             if (door.doorId == exitDoorId)
