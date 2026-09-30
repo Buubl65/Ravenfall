@@ -149,7 +149,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0786d9b1d41eb9499efb8dd45abd8fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemachineZoneTrigger
-  myZoneCamera: {fileID: 2065097594}
+  zoneCamera: {fileID: 2065097594}
+  activePriority: 20
 --- !u!65 &42544954
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -630,7 +631,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionSystem
   interactionDistance: 2
-  rayHeight: -0
+  rayHeight: 0.1
   interactionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1041,7 +1042,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0786d9b1d41eb9499efb8dd45abd8fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemachineZoneTrigger
-  myZoneCamera: {fileID: 1410672736}
+  zoneCamera: {fileID: 1410672736}
+  activePriority: 20
 --- !u!65 &707752749
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1835,7 +1837,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0786d9b1d41eb9499efb8dd45abd8fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemachineZoneTrigger
-  myZoneCamera: {fileID: 908277892}
+  zoneCamera: {fileID: 908277892}
+  activePriority: 20
 --- !u!1 &2021414970
 GameObject:
   m_ObjectHideFlags: 0
