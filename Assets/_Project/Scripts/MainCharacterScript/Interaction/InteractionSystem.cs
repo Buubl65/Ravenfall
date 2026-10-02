@@ -1,0 +1,147 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public sealed class InteractionSystem : MonoBehaviour
+{
+    [Header("Interaction")]
+    [SerializeField] private float interactionDistance = 2f;
+    [SerializeField] private float rayHeight = 1.2f;
+    [SerializeField] private LayerMask interactionLayers = ~0;
+
+    private IInteractable _currentInteractable;
+    private InputAction _interactAction;
+    private PlayerInteractor _playerInteractor;
+    private IInteractionPrompter _prompter;
+
+    public IInteractable CurrentInteractable => _currentInteractable;
+
+    private void Awake()
+    {
+        _playerInteractor = GetComponent<PlayerInteractor>();
+        _prompter = GetComponent<IInteractionPrompter>();
+
+        if (_playerInteractor == null)
+        {
+            Debug.LogError(
+                "PlayerInteractor не знайдено на об'єкті гравця.",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        PlayerInput playerInput = GetComponent<PlayerInput>();
+
+        if (playerInput == null)
+        {
+            Debug.LogError(
+                "PlayerInput не знайдено на об'єкті гравця.",
+                this
+            );
+
+            enabled = false;
+            return;
+        }
+
+        _interactAction = playerInput.actions.FindAction(
+            "Interact",
+            throwIfNotFound: false
+        );
+
+        if (_interactAction == null)
+        {
+            Debug.LogError(
+                "Input Action 'Interact' не знайдено.",
+                this
+            );
+
+            enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        CheckInteraction();
+
+        if (_currentInteractable == null)
+            return;
+
+        if (_interactAction.WasPressedThisFrame())
+        {
+            _currentInteractable.Interact(_playerInteractor);
+        }
+    }
+
+    private void CheckInteraction()
+    {
+        IInteractable previous = _currentInteractable;
+        _currentInteractable = null;
+
+        Vector3 rayOrigin =
+            transform.position + Vector3.up * rayHeight;
+
+        Ray ray = new Ray(
+            rayOrigin,
+            transform.forward
+        );
+
+        if (Physics.Raycast(
+                ray,
+                out RaycastHit hit,
+                interactionDistance,
+                interactionLayers,
+                QueryTriggerInteraction.Ignore))
+        {
+            _currentInteractable = FindInteractable(hit.collider);
+        }
+
+        if (_currentInteractable != previous)
+            LogInteractionChanged(_currentInteractable);
+    }
+
+    private IInteractable FindInteractable(Collider hitCollider)
+    {
+        MonoBehaviour[] components =
+            hitCollider.GetComponentsInParent<MonoBehaviour>();
+
+        foreach (MonoBehaviour component in components)
+        {
+            if (component is IInteractable interactable)
+                return interactable;
+        }
+
+        return null;
+    }
+
+    private void LogInteractionChanged(IInteractable interactable)
+    {
+        if (_prompter == null)
+            return;
+
+        if (interactable != null)
+            _prompter.Show(interactable.GetInteractionText());
+        else
+            _prompter.Hide();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 rayOrigin =
+            transform.position + Vector3.up * rayHeight;
+
+        Gizmos.color = Color.red;
+
+        Gizmos.DrawSphere(rayOrigin, 0.05f);
+
+        Gizmos.DrawLine(
+            rayOrigin,
+            rayOrigin + transform.forward * interactionDistance
+        );
+
+        Gizmos.DrawSphere(
+            rayOrigin + transform.forward * interactionDistance,
+            0.05f
+        );
+    }
+}
