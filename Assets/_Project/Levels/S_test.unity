@@ -586,6 +586,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainCharacterMovement
   moveSpeed: 5
+  runSpeed: 6
   rotationSpeed: 300
   controller: {fileID: 0}
 --- !u!114 &213725963
