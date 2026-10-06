@@ -49,7 +49,7 @@ public class MainCharacterMovement : MonoBehaviour
             float rotation = moveInput.x * rotationSpeed * Time.deltaTime;
             transform.Rotate(0f, rotation, 0f);
         }
-
+        
         if (Mathf.Abs(moveInput.y) > 0.01f)
         {
             Vector3 moveDirection = transform.forward * moveInput.y;
