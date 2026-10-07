@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,14 +7,21 @@ public class MainCharacterMovement : MonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] private float runSpeed = 6f;
     [SerializeField] private float rotationSpeed = 100f;
 
     [Header("References")]
     [SerializeField] private CharacterController controller;
 
     private Vector2 moveInput;
+    private bool isSprinting;
 
-    void Start()
+    public Vector2 MoveInput => moveInput;
+    public bool IsRunning => isSprinting;
+
+    public event Action OnAttackPressed;
+
+    private void Start()
     {
         controller = GetComponent<CharacterController>();
     }
@@ -23,20 +31,32 @@ public class MainCharacterMovement : MonoBehaviour
         moveInput = value.Get<Vector2>();
     }
 
-    void Update()
+    public void OnSprint(InputValue value)
+    {
+        isSprinting = value.isPressed;
+    }
+
+    public void OnAttack(InputValue value)
+    {
+        if (value.isPressed)
+            OnAttackPressed?.Invoke();
+    }
+
+    private void Update()
     {
         if (Mathf.Abs(moveInput.x) > 0.01f)
         {
             float rotation = moveInput.x * rotationSpeed * Time.deltaTime;
             transform.Rotate(0f, rotation, 0f);
         }
-
+        
         if (Mathf.Abs(moveInput.y) > 0.01f)
         {
             Vector3 moveDirection = transform.forward * moveInput.y;
+            float speed = isSprinting ? runSpeed : moveSpeed;
 
             controller.Move(
-                moveDirection * moveSpeed * Time.deltaTime
+                moveDirection * speed * Time.deltaTime
             );
         }
     }
