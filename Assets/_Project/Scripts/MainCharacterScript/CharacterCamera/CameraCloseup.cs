@@ -9,7 +9,7 @@ public class CameraCloseup : Closeup
     [SerializeField] private CinemachineCamera closeupCamera;
     [SerializeField] private GameObject[] objectsToHide;
 
-    [SerializeField] private int activePriority = 100;
+    [SerializeField] private int activePriority = 21;
     [SerializeField] private int defaultPriority = 0;
 
     private void Start()

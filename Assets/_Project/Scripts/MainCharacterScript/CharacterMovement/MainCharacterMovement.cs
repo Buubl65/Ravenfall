@@ -14,10 +14,10 @@ public class MainCharacterMovement : MonoBehaviour
     [SerializeField] private CharacterController controller;
 
     private Vector2 moveInput;
-    private bool isRunning;
+    private bool isSprinting;
 
     public Vector2 MoveInput => moveInput;
-    public bool IsRunning => isRunning;
+    public bool IsRunning => isSprinting;
 
     public event Action OnAttackPressed;
 
@@ -31,9 +31,9 @@ public class MainCharacterMovement : MonoBehaviour
         moveInput = value.Get<Vector2>();
     }
 
-    public void OnRun(InputValue value)
+    public void OnSprint(InputValue value)
     {
-        isRunning = value.isPressed;
+        isSprinting = value.isPressed;
     }
 
     public void OnAttack(InputValue value)
@@ -49,11 +49,11 @@ public class MainCharacterMovement : MonoBehaviour
             float rotation = moveInput.x * rotationSpeed * Time.deltaTime;
             transform.Rotate(0f, rotation, 0f);
         }
-
+        
         if (Mathf.Abs(moveInput.y) > 0.01f)
         {
             Vector3 moveDirection = transform.forward * moveInput.y;
-            float speed = isRunning ? runSpeed : moveSpeed;
+            float speed = isSprinting ? runSpeed : moveSpeed;
 
             controller.Move(
                 moveDirection * speed * Time.deltaTime
