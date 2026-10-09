@@ -11,6 +11,7 @@ public class PickupItem : MonoBehaviour, IInteractable
     public int Amount => amount;
 
     public event Action<ItemData> OnItemPickedUp;
+    public static event Action<ItemData> ItemPickedUp;
 
     private bool taken = false;
 
@@ -38,6 +39,7 @@ public class PickupItem : MonoBehaviour, IInteractable
             AudioSource.PlayClipAtPoint(pickupSound, transform.position);
 
         OnItemPickedUp?.Invoke(itemData);
+        ItemPickedUp?.Invoke(itemData);
         gameObject.SetActive(false);
     }
 }
