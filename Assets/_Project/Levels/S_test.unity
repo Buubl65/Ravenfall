@@ -729,6 +729,7 @@ GameObject:
   - component: {fileID: 303977299}
   - component: {fileID: 303977298}
   - component: {fileID: 303977302}
+  - component: {fileID: 303977303}
   m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
@@ -843,6 +844,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorTransitionController
   pauseGame: 1
+--- !u!114 &303977303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303977297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d56d5f9f19aa4584288635dadc881848, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrossSceneController
+  fadeCanvas: {fileID: 0}
+  fadeDuration: 0.5
 --- !u!1001 &337798701
 PrefabInstance:
   m_ObjectHideFlags: 0
