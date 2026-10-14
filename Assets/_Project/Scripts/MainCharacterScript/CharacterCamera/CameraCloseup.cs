@@ -9,23 +9,29 @@ public class CameraCloseup : Closeup
     [SerializeField] private CinemachineCamera closeupCamera;
     [SerializeField] private GameObject[] objectsToHide;
 
-    [SerializeField] private int activePriority = 21;
-    [SerializeField] private int defaultPriority = 0;
-
     private void Start()
     {
-        closeupCamera.gameObject.SetActive(false);
+        if (closeupCamera != null)
+            closeupCamera.gameObject.SetActive(false);
     }
 
     public override IEnumerator ActivationRoutine()
     {
-        closeupCamera.Priority = activePriority;
+        if (closeupCamera != null)
+            closeupCamera.gameObject.SetActive(true);
+
+        SetHiddenObjectsActive(false);
+
         yield return null;
     }
 
     public override IEnumerator DeactivationRoutine()
     {
-        closeupCamera.Priority = defaultPriority;
+        if (closeupCamera != null)
+            closeupCamera.gameObject.SetActive(false);
+
+        SetHiddenObjectsActive(true);
+
         yield return null;
     }
 
@@ -33,7 +39,7 @@ public class CameraCloseup : Closeup
     {
         foreach (var obj in objectsToHide)
         {
-            if (obj)
+            if (obj != null)
                 obj.SetActive(active);
         }
     }
