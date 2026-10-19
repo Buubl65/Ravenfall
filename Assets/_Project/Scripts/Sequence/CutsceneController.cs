@@ -36,4 +36,15 @@ public class CutsceneController : MonoBehaviour
 
         onCutsceneFinished?.Invoke();
     }
+
+    private void OnDrawGizmos()
+    {
+        if (TryGetComponent<BoxCollider>(out BoxCollider box))
+        {
+            Gizmos.color = new Color(1f, 0f, 1f, 0.35f);
+            Gizmos.matrix = transform.localToWorldMatrix;
+            Gizmos.DrawCube(box.center, box.size);
+            Gizmos.matrix = Matrix4x4.identity;
+        }
+    }
 }

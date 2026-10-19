@@ -8,6 +8,10 @@ public sealed class InteractionSystem : MonoBehaviour
     [SerializeField] private float rayHeight = 1.2f;
     [SerializeField] private LayerMask interactionLayers = ~0;
 
+    [Header("UI")]
+    [Tooltip("Якщо не призначено - підказка виводиться через IInteractionPrompter на цьому ж об'єкті (наприклад, в консоль)")]
+    [SerializeField] private UIInteract _uiPrompter;
+
     private IInteractable _currentInteractable;
     private InputAction _interactAction;
     private PlayerInteractor _playerInteractor;
@@ -18,7 +22,7 @@ public sealed class InteractionSystem : MonoBehaviour
     private void Awake()
     {
         _playerInteractor = GetComponent<PlayerInteractor>();
-        _prompter = GetComponent<IInteractionPrompter>();
+        _prompter = _uiPrompter ? _uiPrompter : GetComponent<IInteractionPrompter>();
 
         if (_playerInteractor == null)
         {
@@ -86,7 +90,7 @@ public sealed class InteractionSystem : MonoBehaviour
             transform.forward
         );
 
-        if (Physics.Raycast(
+        if (_interactAction.enabled && Physics.Raycast(
                 ray,
                 out RaycastHit hit,
                 interactionDistance,
@@ -98,6 +102,17 @@ public sealed class InteractionSystem : MonoBehaviour
 
         if (_currentInteractable != previous)
             LogInteractionChanged(_currentInteractable);
+    }
+
+    private void LogInteractionChanged(IInteractable interactable)
+    {
+        if (_prompter == null)
+            return;
+
+        if (interactable != null)
+            _prompter.Show(interactable.GetInteractionText());
+        else
+            _prompter.Hide();
     }
 
     private IInteractable FindInteractable(Collider hitCollider)
@@ -112,17 +127,6 @@ public sealed class InteractionSystem : MonoBehaviour
         }
 
         return null;
-    }
-
-    private void LogInteractionChanged(IInteractable interactable)
-    {
-        if (_prompter == null)
-            return;
-
-        if (interactable != null)
-            _prompter.Show(interactable.GetInteractionText());
-        else
-            _prompter.Hide();
     }
 
     private void OnDrawGizmosSelected()

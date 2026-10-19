@@ -22,7 +22,7 @@ public class PickupItem : MonoBehaviour, IInteractable
 
     public string GetInteractionText()
     {
-        return itemData ? $"Взяти: {itemData.name}" : "Взяти";
+        return "Взяти";
     }
 
     public void Interact(IInteractor interactor)
