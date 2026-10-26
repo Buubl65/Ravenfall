@@ -32,7 +32,7 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
 
     public string GetInteractionText()
     {
-        return IsLocked() ? "Двері замкнені." : "Відкрити двері.";
+        return "Відкрити двері";
     }
 
     protected void TeleportInteractor(Transform target)

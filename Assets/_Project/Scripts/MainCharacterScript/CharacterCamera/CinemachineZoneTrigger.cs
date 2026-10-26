@@ -5,16 +5,17 @@ using Unity.Cinemachine;
 public class CinemachineZoneTrigger : MonoBehaviour
 {
     [SerializeField] private CinemachineCamera zoneCamera;
-    [SerializeField] private int activePriority = 20;
-
-    private int defaultPriority;
 
     private void Awake()
     {
-        Debug.Assert(zoneCamera, "CinemachineZoneTrigger потребує призначеної камери", gameObject);
+        Debug.Assert(
+            zoneCamera,
+            "CinemachineZoneTrigger потребує призначеної камери",
+            gameObject
+        );
 
         if (zoneCamera)
-            defaultPriority = zoneCamera.Priority;
+            zoneCamera.gameObject.SetActive(false);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -22,7 +23,7 @@ public class CinemachineZoneTrigger : MonoBehaviour
         if (!zoneCamera || !IsPlayer(other))
             return;
 
-        zoneCamera.Priority = activePriority;
+        zoneCamera.gameObject.SetActive(true);
     }
 
     private void OnTriggerExit(Collider other)
@@ -30,7 +31,7 @@ public class CinemachineZoneTrigger : MonoBehaviour
         if (!zoneCamera || !IsPlayer(other))
             return;
 
-        zoneCamera.Priority = defaultPriority;
+        zoneCamera.gameObject.SetActive(false);
     }
 
     private bool IsPlayer(Collider other)

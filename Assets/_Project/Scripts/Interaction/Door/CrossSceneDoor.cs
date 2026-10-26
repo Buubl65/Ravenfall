@@ -36,14 +36,22 @@ public class CrossSceneDoor : DoorBase
 
     private IEnumerator TransitionRoutine()
     {
-        AsyncOperation load = SceneManager.LoadSceneAsync(targetScene);
-        yield return load;
+        yield return CrossSceneController.Instance.LoadLevelRoutine(targetScene);
 
         CrossSceneDoor targetDoor = FindExitDoor();
+
         if (targetDoor != null)
+        {
             TeleportInteractor(targetDoor.ExitPoint);
+        }
         else
-            Debug.LogWarning($"Не знайдено дверей з Id: {exitDoorId} на сцені {targetScene}");
+        {
+            Debug.LogWarning(
+                $"Не знайдено дверей з Id: {exitDoorId} на сцені {targetScene}"
+            );
+        }
+
+        yield return CrossSceneController.Instance.FinishTransition();
     }
 
     private CrossSceneDoor FindExitDoor()
