@@ -16,6 +16,8 @@ public sealed class InteractionSystem : MonoBehaviour
     private InputAction _interactAction;
     private PlayerInteractor _playerInteractor;
     private IInteractionPrompter _prompter;
+    private Collider _lastCollider;
+    private Component _targetComponent;
 
     public IInteractable CurrentInteractable => _currentInteractable;
 
@@ -97,7 +99,20 @@ public sealed class InteractionSystem : MonoBehaviour
                 interactionLayers,
                 QueryTriggerInteraction.Ignore))
         {
-            _currentInteractable = FindInteractable(hit.collider);
+            // Resolve only when the collider changes. Keep the Unity object as well:
+            // interface references do not implement Unity's destroyed-object null check.
+            if (_lastCollider != hit.collider || !_targetComponent)
+            {
+                _lastCollider = hit.collider;
+                _targetComponent = hit.collider.GetComponentInParent<IInteractable>() as Component;
+            }
+            if (_targetComponent && _targetComponent.gameObject.activeInHierarchy)
+                _currentInteractable = _targetComponent as IInteractable;
+        }
+        else
+        {
+            _lastCollider = null;
+            _targetComponent = null;
         }
 
         if (_currentInteractable != previous)
@@ -115,18 +130,12 @@ public sealed class InteractionSystem : MonoBehaviour
             _prompter.Hide();
     }
 
-    private IInteractable FindInteractable(Collider hitCollider)
+    private void OnDisable()
     {
-        MonoBehaviour[] components =
-            hitCollider.GetComponentsInParent<MonoBehaviour>();
-
-        foreach (MonoBehaviour component in components)
-        {
-            if (component is IInteractable interactable)
-                return interactable;
-        }
-
-        return null;
+        _lastCollider = null;
+        _targetComponent = null;
+        _currentInteractable = null;
+        _prompter?.Hide();
     }
 
     private void OnDrawGizmosSelected()

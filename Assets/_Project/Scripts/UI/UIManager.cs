@@ -10,22 +10,26 @@ public class UIManager : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
     }
+
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 
     public static T Get<T>() where T : Component
     {
         UIManager ui = Instance;
 
+        if (!ui) return null;
         Type type = typeof(T);
 
-        if (!ui._cachedUI.ContainsKey(type))
+        if (!ui._cachedUI.TryGetValue(type, out Component cached) || !cached)
         {
             T component = ui.GetComponentInChildren<T>(true);
 
             if (component != null)
             {
-                ui._cachedUI.Add(type, component);
+                ui._cachedUI[type] = component;
             }
         }
 

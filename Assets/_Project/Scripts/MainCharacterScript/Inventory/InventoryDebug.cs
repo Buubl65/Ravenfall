@@ -17,9 +17,14 @@ public class InventoryDebug : MonoBehaviour
         TestInventory();
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        ShowInventory();
+        inventoryHolder.Inventory.OnChanged += ShowInventory;
+    }
+
+    private void OnDisable()
+    {
+        inventoryHolder.Inventory.OnChanged -= ShowInventory;
     }
 
     private void TestInventory()

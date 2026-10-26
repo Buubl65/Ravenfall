@@ -1,6 +1,6 @@
 public class KeyChecker
 {
-    public bool HasKey(Inventory inventory, ItemData key)
+    public bool HasKey(IInventoryReader inventory, ItemData key)
     {
         if (inventory == null)
             return false;

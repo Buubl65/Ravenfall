@@ -14,10 +14,13 @@ public class DocumentPickup : MonoBehaviour, IInteractable
         if (m_Taken || m_Document == null)
             return;
 
+        // Prefer the actor's capability; retain the serialized legacy fallback.
+        DocumentLog log = (interactor as IDocumentCollector)?.DocumentLog;
+        if (log == null && m_InventoryHolder) log = m_InventoryHolder.DocumentLog;
+        if (log == null) return;
         m_Taken = true;
-
-        m_InventoryHolder.DocumentLog.AddDocument(m_Document);
-        m_UIDocument.Show(m_Document);
+        log.AddDocument(m_Document);
+        if (m_UIDocument) m_UIDocument.Show(m_Document);
 
         if (m_DestroyOnPickup)
             Destroy(gameObject);

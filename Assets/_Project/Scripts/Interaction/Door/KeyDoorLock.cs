@@ -19,7 +19,7 @@ public class KeyDoorLock : DoorLockBase
         if (!IsLocked)
             return true;
 
-        if (!keyChecker.HasKey(interactor.Inventory, requiredKey))
+        if (interactor == null || !keyChecker.HasKey(interactor.Inventory, requiredKey))
         {
             PlayLockedSound();
             return false;

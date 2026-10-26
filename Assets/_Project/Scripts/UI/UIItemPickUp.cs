@@ -38,6 +38,12 @@ public class UiItemPickUp : MonoBehaviour
 
     // --------------------------------------------------------------------
 
+    private void OnDisable()
+    {
+        if (m_Input) m_Input.ReleaseUI(this);
+        GamePause.Release(this);
+    }
+
     private void OnDestroy()
     {
         PickupItem.ItemPickedUp -= OnItemPickedUp;
@@ -71,11 +77,11 @@ public class UiItemPickUp : MonoBehaviour
 
         // Перемикаємо Action Map на UI (це ж скидає старі натискання)
         if (m_Input)
-            m_Input.EnableUI();
+            m_Input.AcquireUI(this);
         m_ShownFrame = Time.frameCount;
 
         if (m_PauseGame)
-            Time.timeScale = 0f;
+            GamePause.Acquire(this);
 
         gameObject.SetActive(true);
         PlayClip(m_ShowClip);
@@ -85,7 +91,7 @@ public class UiItemPickUp : MonoBehaviour
 
     private void Update()
     {
-        if (!m_Input || Time.frameCount == m_ShownFrame)
+        if (!m_Input || !m_Input.IsUIOwner(this) || Time.frameCount == m_ShownFrame)
             return;
 
         if (m_Input.IsConfirmDown() || m_Input.IsCancelDown())
@@ -97,10 +103,10 @@ public class UiItemPickUp : MonoBehaviour
     public void Hide()
     {
         if (m_Input)
-            m_Input.EnableGameplay();
+            m_Input.ReleaseUI(this);
 
         if (m_PauseGame)
-            Time.timeScale = 1f;
+            GamePause.Release(this);
 
         gameObject.SetActive(false);
         PlayClip(m_CloseClip);

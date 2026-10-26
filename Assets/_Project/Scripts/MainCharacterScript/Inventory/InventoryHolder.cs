@@ -5,8 +5,9 @@ public class InventoryHolder : MonoBehaviour
     private Inventory _inventory;
     private DocumentLog _documentLog;
 
-    public Inventory Inventory => _inventory;
-    public DocumentLog DocumentLog => _documentLog;
+    // Access is safe regardless of Awake ordering between components.
+    public Inventory Inventory => _inventory ??= new Inventory();
+    public DocumentLog DocumentLog => _documentLog ??= new DocumentLog();
 
     private void Awake()
     {

@@ -10,30 +10,43 @@ public abstract class Closeup : MonoBehaviour
     [SerializeField] private float fadeOutDuration = 0.5f;
     [SerializeField] private float fadeInDuration = 0.5f;
 
+    private enum CloseupState { Inactive, Activating, Active, Deactivating }
+    private CloseupState state;
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        GamePause.Release(this);
+        state = CloseupState.Inactive;
+        if (fadeCanvas) { fadeCanvas.alpha = 0f; fadeCanvas.blocksRaycasts = false; }
+    }
     public abstract IEnumerator ActivationRoutine();
     public abstract IEnumerator DeactivationRoutine();
 
     public void Activate()
     {
+        if (state != CloseupState.Inactive || !isActiveAndEnabled) return;
+        state = CloseupState.Activating;
         StartCoroutine(StartCloseupRoutine(ActivationRoutine));
     }
 
     public void Deactivate(float delay = 0f)
     {
-        if (gameObject.activeInHierarchy)
-            StartCoroutine(EndCloseupRoutine(DeactivationRoutine, delay));
+        if (state != CloseupState.Active || !isActiveAndEnabled) return;
+        state = CloseupState.Deactivating;
+        StartCoroutine(EndCloseupRoutine(DeactivationRoutine, delay));
     }
 
     private IEnumerator StartCloseupRoutine(Func<IEnumerator> activationRoutine)
     {
         if (pauseGame)
-            Time.timeScale = 0f;
+            GamePause.Acquire(this);
 
         yield return Fade(0f, 1f, fadeOutDuration);
 
         yield return StartCoroutine(activationRoutine?.Invoke());
 
         yield return Fade(1f, 0f, fadeInDuration);
+        state = CloseupState.Active;
     }
 
     private IEnumerator EndCloseupRoutine(Func<IEnumerator> deactivationRoutine, float delay)
@@ -48,13 +61,14 @@ public abstract class Closeup : MonoBehaviour
         yield return Fade(1f, 0f, fadeInDuration);
 
         if (pauseGame)
-            Time.timeScale = 1f;
+            GamePause.Release(this);
+        state = CloseupState.Inactive;
     }
 
     private IEnumerator Fade(float from, float to, float duration)
     {
-        if (!fadeCanvas || duration <= 0f)
-            yield break;
+        if (!fadeCanvas) yield break;
+        if (duration <= 0f) { fadeCanvas.alpha = to; yield break; }
 
         float t = 0f;
         fadeCanvas.alpha = from;

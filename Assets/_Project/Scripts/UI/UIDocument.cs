@@ -39,6 +39,10 @@ public class UIDocument : MonoBehaviour
 
     public void Show(DocumentData data)
     {
+        if (data == null || data.Pages == null || data.Pages.Length == 0 || !m_Input)
+            return;
+        if (m_FadeRoutine != null) StopCoroutine(m_FadeRoutine);
+        m_FadeRoutine = null;
         m_CurrentData = data;
 
         m_PageNumber.gameObject.SetActive(data.ShowPageCount);
@@ -46,7 +50,7 @@ public class UIDocument : MonoBehaviour
         m_CurrentPage = -1;
         m_PageImage.color = m_ImageFadeOutColor;
 
-        m_Input.EnableUI();
+        m_Input.AcquireUI(this);
         gameObject.SetActive(true);
 
         PlayClip(data.ShowClip);
@@ -123,7 +127,7 @@ public class UIDocument : MonoBehaviour
         Color originalColor = m_PageImage.color;
         while (t < time)
         {
-            t += Time.deltaTime;
+            t += Time.unscaledDeltaTime;
             m_PageImage.color = Color.Lerp(originalColor, toColor, t / time);
             yield return null;
         }
@@ -133,12 +137,20 @@ public class UIDocument : MonoBehaviour
 
     // --------------------------------------------------------------------
 
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        m_FadeRoutine = null;
+        if (m_Input) m_Input.ReleaseUI(this);
+    }
+
     private void Update()
     {
+        if (!m_Input || !m_Input.IsUIOwner(this) || m_CurrentData == null) return;
         if (m_Input.IsCancelDown())
             ShowPrevPage();
 
-        if (m_Input.IsConfirmDown())
+        else if (m_Input.IsConfirmDown())
         {
             if (m_CurrentPage == m_CurrentData.Pages.Length - 1)
                 Hide();
@@ -154,6 +166,6 @@ public class UIDocument : MonoBehaviour
         gameObject.SetActive(false);
         m_CurrentData = null;
 
-        m_Input.EnableGameplay();
+        m_Input.ReleaseUI(this);
     }
 }

@@ -21,9 +21,16 @@ public class MainCharacterMovement : MonoBehaviour
 
     public event Action OnAttackPressed;
 
-    private void Start()
+    private void Awake()
     {
-        controller = GetComponent<CharacterController>();
+        if (!controller)
+            controller = GetComponent<CharacterController>();
+    }
+
+    private void OnDisable()
+    {
+        moveInput = Vector2.zero;
+        isSprinting = false;
     }
 
     public void OnMove(InputValue value)

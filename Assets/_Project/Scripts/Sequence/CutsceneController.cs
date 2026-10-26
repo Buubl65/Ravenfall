@@ -11,6 +11,14 @@ public class CutsceneController : MonoBehaviour
 
     private bool isPlaying;
 
+    private void OnEnable() { if (timeline) timeline.stopped += OnTimelineStopped; }
+    private void OnDisable()
+    {
+        if (timeline) timeline.stopped -= OnTimelineStopped;
+        isPlaying = false;
+    }
+    private void OnTimelineStopped(PlayableDirector director) => FinishCutscene();
+
     public void Play()
     {
         if (timeline == null)
