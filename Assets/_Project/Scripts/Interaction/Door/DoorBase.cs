@@ -35,9 +35,18 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
         return "Відкрити двері";
     }
 
-    protected void TeleportInteractor(Transform target)
+    protected void TeleportInteractor(Transform target) => TeleportInteractor(interactor, target);
+
+    protected static void TeleportInteractor(IInteractor interactor, Transform target)
     {
-        if (interactor != null && target != null)
-            interactor.transform.position = target.position;
+        if (interactor == null || target == null || (interactor is UnityEngine.Object unityActor && !unityActor)) return;
+        Transform actor = interactor.transform;
+        if (!actor) return;
+        // CharacterController must be disabled while changing the transform.
+        CharacterController controller = actor.GetComponent<CharacterController>();
+        bool wasEnabled = controller && controller.enabled;
+        if (wasEnabled) controller.enabled = false;
+        actor.SetPositionAndRotation(target.position, target.rotation);
+        if (wasEnabled) controller.enabled = true;
     }
 }

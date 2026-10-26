@@ -1,4 +1,3 @@
-using Unity.AppUI.UI;
 using UnityEngine;
 
 /// Зона-тригер: коли гравець заходить, відкривається діалог.

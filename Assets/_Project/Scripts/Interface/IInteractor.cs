@@ -4,5 +4,5 @@ public interface IInteractor
 {
     Transform transform { get; }
 
-    Inventory Inventory { get; }
+    IItemInventory Inventory { get; }
 }

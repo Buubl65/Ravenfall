@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +10,7 @@ public class UIInput : MonoBehaviour
     [SerializeField] private string gameplayMap = "Player";
     [SerializeField] private string uiMap = "UI";
 
+    private readonly List<Object> uiOwners = new();
     private PlayerInput playerInput;
     private Vector2 navigateInput;
     private bool confirmPressed;
@@ -21,8 +23,26 @@ public class UIInput : MonoBehaviour
 
     private void Start()
     {
-        EnableGameplay();
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        SwitchMap(uiOwners.Count > 0 ? uiMap : gameplayMap);
     }
+
+    // A modal owns input until it closes. Only the top modal consumes buttons.
+    public void AcquireUI(Object owner)
+    {
+        if (!owner || uiOwners.Contains(owner)) return;
+        uiOwners.Add(owner);
+        SwitchMap(uiMap);
+    }
+    public void ReleaseUI(Object owner)
+    {
+        bool wasTop = IsUIOwner(owner);
+        if (!uiOwners.Remove(owner)) return;
+        if (wasTop) SwitchMap(uiOwners.Count > 0 ? uiMap : gameplayMap);
+    }
+    public bool IsUIOwner(Object owner) => uiOwners.Count > 0 && uiOwners[uiOwners.Count - 1] == owner;
 
     public void EnableUI()
     {
@@ -31,11 +51,13 @@ public class UIInput : MonoBehaviour
 
     public void EnableGameplay()
     {
-        SwitchMap(gameplayMap);
+        if (uiOwners.Count == 0) SwitchMap(gameplayMap);
     }
 
     private void SwitchMap(string mapName)
     {
+        if (!playerInput) playerInput = GetComponent<PlayerInput>();
+        if (!playerInput || playerInput.actions == null) return;
         foreach (var map in playerInput.actions.actionMaps)
         {
             if (map.name != mapName)

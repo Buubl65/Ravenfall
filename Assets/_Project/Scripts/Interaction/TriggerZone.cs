@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -12,6 +13,7 @@ public class TriggerZone : MonoBehaviour
     [Tooltip("Якщо true - OnPlayerEnter і OnPlayerExit спрацюють лише один раз за сесію")]
     [SerializeField] private bool m_TriggerOnce = false;
 
+    private readonly HashSet<Collider> occupants = new();
     private bool m_Entered;
     private bool m_Exited;
 
@@ -26,7 +28,7 @@ public class TriggerZone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsPlayer(other) || (m_TriggerOnce && m_Entered))
+        if (!IsPlayer(other) || !occupants.Add(other) || occupants.Count != 1 || (m_TriggerOnce && m_Entered))
             return;
 
         m_Entered = true;
@@ -37,7 +39,7 @@ public class TriggerZone : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (!IsPlayer(other) || (m_TriggerOnce && m_Exited))
+        if (!occupants.Remove(other) || occupants.Count != 0 || (m_TriggerOnce && m_Exited))
             return;
 
         m_Exited = true;
@@ -45,6 +47,17 @@ public class TriggerZone : MonoBehaviour
     }
 
     // --------------------------------------------------------------------
+
+    private void OnDisable()
+    {
+        bool occupied = occupants.Count > 0;
+        occupants.Clear();
+        if (occupied && (!m_TriggerOnce || !m_Exited))
+        {
+            m_Exited = true;
+            OnPlayerExit?.Invoke();
+        }
+    }
 
     private static bool IsPlayer(Collider other)
     {

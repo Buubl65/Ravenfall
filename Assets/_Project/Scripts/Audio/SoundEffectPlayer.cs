@@ -34,14 +34,15 @@ public class SoundEffectPlayer : MonoBehaviour
     // Викликається з Animation Event: Function = PlaySFX, String = ідентифікатор (наприклад "Footstep")
     public void PlaySFX(AnimationEvent evt)
     {
-        if (evt.animatorClipInfo.weight <= 0.5f)
+        if (evt == null || !source || soundEffects == null || evt.animatorClipInfo.weight <= 0.5f)
             return;
 
         foreach (var sfx in soundEffects)
         {
-            if (sfx.Identifier != evt.stringParameter)
+            if (sfx == null || sfx.Identifier != evt.stringParameter)
                 continue;
 
+            if (!sfx.Selector && (sfx.Cues == null || sfx.Cues.Length == 0)) continue;
             SoundCue cue = sfx.Selector
                 ? sfx.Selector.Select(this)
                 : sfx.Cues[Random.Range(0, sfx.Cues.Length)];
@@ -50,6 +51,7 @@ public class SoundEffectPlayer : MonoBehaviour
                 continue;
 
             AudioClip clip = cue.GetClip(out float volume, out float pitch);
+            if (!clip) continue;
             source.pitch = pitch;
             source.PlayOneShot(clip, volume);
         }

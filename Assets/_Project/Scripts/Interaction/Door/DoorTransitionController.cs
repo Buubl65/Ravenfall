@@ -9,6 +9,8 @@ public class DoorTransitionController : MonoBehaviour
 
     [SerializeField] private bool pauseGame = true;
 
+    public bool IsTransitioning { get; private set; }
+    private DoorAnimation activeAnimation;
     private AudioSource audioSource;
     private readonly Dictionary<DoorAnimation, DoorAnimation> animationInstances = new();
 
@@ -26,37 +28,61 @@ public class DoorTransitionController : MonoBehaviour
 
     public void Trigger(DoorBase door, Func<IEnumerator> transitionRoutine)
     {
+        if (IsTransitioning || !door || !isActiveAndEnabled) return;
+        IsTransitioning = true;
         StartCoroutine(TransitionCoroutine(door, transitionRoutine));
     }
 
     private IEnumerator TransitionCoroutine(DoorBase door, Func<IEnumerator> transitionRoutine)
     {
         if (pauseGame)
-            Time.timeScale = 0f;
+            GamePause.Acquire(this);
 
-        if (door.Animation)
+        try
         {
-            DoorAnimation animInstance = GetAnimationInstance(door.Animation);
-            animInstance.gameObject.SetActive(true);
-            Coroutine animRoutine = StartCoroutine(animInstance.Play());
+            if (door.Animation)
+            {
+                DoorAnimation animInstance = GetAnimationInstance(door.Animation);
+                activeAnimation = animInstance;
+                animInstance.gameObject.SetActive(true);
+                Coroutine animRoutine = StartCoroutine(animInstance.Play());
 
-            if (animInstance.Sound && audioSource)
-                audioSource.PlayOneShot(animInstance.Sound);
+                if (animInstance.Sound && audioSource)
+                    audioSource.PlayOneShot(animInstance.Sound);
 
-            yield return animRoutine;
+                yield return animRoutine;
 
-            if (transitionRoutine != null)
+                if (transitionRoutine != null)
+                    yield return StartCoroutine(transitionRoutine());
+
+                animInstance.gameObject.SetActive(false);
+            }
+            else if (transitionRoutine != null)
+            {
                 yield return StartCoroutine(transitionRoutine());
+            }
 
-            animInstance.gameObject.SetActive(false);
         }
-        else if (transitionRoutine != null)
+        finally
         {
-            yield return StartCoroutine(transitionRoutine());
+            Cleanup();
         }
+    }
 
-        if (pauseGame)
-            Time.timeScale = 1f;
+    private void Cleanup()
+    {
+        if (activeAnimation) activeAnimation.gameObject.SetActive(false);
+        activeAnimation = null;
+        GamePause.Release(this);
+        IsTransitioning = false;
+    }
+    private void OnDisable() { StopAllCoroutines(); Cleanup(); }
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        foreach (var entry in animationInstances)
+            if (entry.Value) Destroy(entry.Value.gameObject);
+        animationInstances.Clear();
     }
 
     private DoorAnimation GetAnimationInstance(DoorAnimation prefabOrInstance)
@@ -64,11 +90,11 @@ public class DoorTransitionController : MonoBehaviour
         if (prefabOrInstance.gameObject.scene.IsValid())
             return prefabOrInstance; 
 
-        if (!animationInstances.TryGetValue(prefabOrInstance, out DoorAnimation instance))
+        if (!animationInstances.TryGetValue(prefabOrInstance, out DoorAnimation instance) || !instance)
         {
             GameObject go = Instantiate(prefabOrInstance.gameObject);
             instance = go.GetComponentInChildren<DoorAnimation>();
-            animationInstances.Add(prefabOrInstance, instance);
+            animationInstances[prefabOrInstance] = instance;
         }
 
         return instance;

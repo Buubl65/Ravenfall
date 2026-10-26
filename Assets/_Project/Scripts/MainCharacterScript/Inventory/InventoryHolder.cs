@@ -3,8 +3,11 @@ using UnityEngine;
 public class InventoryHolder : MonoBehaviour
 {
     private Inventory _inventory;
+    private DocumentLog _documentLog;
 
-    public Inventory Inventory => _inventory;
+    // Access is safe regardless of Awake ordering between components.
+    public Inventory Inventory => _inventory ??= new Inventory();
+    public DocumentLog DocumentLog => _documentLog ??= new DocumentLog();
 
     private void Awake()
     {
@@ -15,5 +18,8 @@ public class InventoryHolder : MonoBehaviour
     {
         if (_inventory == null)
             _inventory = new Inventory();
+
+        if (_documentLog == null)
+            _documentLog = new DocumentLog();
     }
 }

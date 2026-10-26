@@ -17,59 +17,21 @@ public class SequencePuzzle : PuzzleBase
     public UnityEvent OnIncorrectSolution;
     public UnityEvent OnCleared;
 
-    private readonly List<string> entries = new();
+    private readonly SequenceMatcher<string> matcher = new();
     private int entriesCount;
-
     public void Clear()
     {
         entriesCount = 0;
-        entries.Clear();
+        matcher.Clear();
         OnCleared?.Invoke();
     }
-
     public void Add(string entry)
     {
-        if (IsSolved)
-            Debug.LogWarning("Пазл уже розв'язано, але записи продовжують додаватись.", this);
-
-        entries.Add(entry);
-        ++entriesCount;
-
+        if (IsSolved || solution == null || solution.Length == 0) return;
+        bool correct = matcher.Add(entry, solution, respectOrder);
+        entriesCount = (entriesCount + 1) % solution.Length;
         OnEntryAdded?.Invoke(entry);
-
-        if (entries.Count > solution.Length)
-            entries.RemoveAt(0);
-
-        if (CheckSolution())
-        {
-            Solve();
-        }
-        else if (solution.Length > 0 && entriesCount % solution.Length == 0)
-        {
-            OnIncorrectSolution?.Invoke();
-        }
-    }
-
-    private bool CheckSolution()
-    {
-        if (entries.Count < solution.Length)
-            return false;
-
-        if (respectOrder)
-        {
-            for (int i = 0; i < solution.Length; ++i)
-            {
-                if (entries[i] != solution[i])
-                    return false;
-            }
-
-            return true;
-        }
-
-        List<string> remaining = new List<string>(solution);
-        foreach (var entry in entries)
-            remaining.Remove(entry);
-
-        return remaining.Count == 0;
+        if (correct) Solve();
+        else if (entriesCount == 0) OnIncorrectSolution?.Invoke();
     }
 }
