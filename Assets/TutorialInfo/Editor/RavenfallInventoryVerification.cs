@@ -28,10 +28,12 @@ internal static class RavenfallInventoryVerification
 
     static RavenfallInventoryVerification()
     {
-        if (SessionState.GetBool(Session, false)) Register();
+        if (Application.isBatchMode && SessionState.GetBool(Session, false)) Register();
     }
     public static void Run()
     {
+        if (!Application.isBatchMode)
+            throw new InvalidOperationException("Run this verification with Unity -batchmode on a test copy of the project.");
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefab/Itan.prefab");
         var nested = prefab.GetComponentInChildren<InventoryUIController>(true);
         Check(nested != null, "nested inventory");
@@ -150,9 +152,12 @@ internal static class RavenfallInventoryVerification
                 case 7:
                     Release();
                     Check(R.Q<Label>("condition").text == "Fine", "initial health");
-                    vitals.SetHealth(.7f); Check(R.Q<Label>("condition").text == "Caution", "yellow status");
-                    vitals.SetHealth(.4f); Check(R.Q<Label>("condition").text == "Wounded", "orange status");
-                    vitals.SetHealth(.1f); Check(R.Q<Label>("condition").text == "Critical", "critical status");
+                    var health = player.GetComponent<PlayerHealth>();
+                    health.TakeDamage(30); Check(R.Q<Label>("condition").text == "Caution", "yellow status");
+                    health.TakeDamage(30); Check(R.Q<Label>("condition").text == "Wounded", "orange status");
+                    health.TakeDamage(30); Check(R.Q<Label>("condition").text == "Critical", "critical status");
+                    health.TakeDamage(int.MaxValue); Check(health.CurrentHealth == 0, "damage capped at zero");
+                    health.Heal(int.MaxValue); Check(health.CurrentHealth == health.MaxHealth && R.Q<Label>("condition").text == "Fine", "healing restores status");
                     vitals.SetEquipment(key, 7); Check(R.Q<Label>("stock").text == "Stock: 7" && R.Q<Image>("weapon").sprite == key.Icon, "equipment event");
                     vitals.SetEquipment(key, null); Check(R.Q<Label>("stock").text == key.ItemName, "melee has no ammunition");
                     for (int i = 0; i < 23; ++i) Step(Vector2.right);
