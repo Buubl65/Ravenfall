@@ -66,6 +66,7 @@ public class UIDialog : MonoBehaviour
 
     [SerializeField] private UIInput m_Input;
     private bool m_HideOnEnd;
+    private bool m_Ended;
     private AudioSource m_AudioSource;
 
     // --------------------------------------------------------------------
@@ -74,7 +75,7 @@ public class UIDialog : MonoBehaviour
     {
         Instance = this;
 
-        m_AppearingText = GetComponentInChildren<AppearingText>();
+        m_AppearingText = GetComponentInChildren<AppearingText>(true);
         m_AudioSource = GetComponent<AudioSource>();
 
         gameObject.SetActive(false);
@@ -106,8 +107,9 @@ public class UIDialog : MonoBehaviour
         m_Dialog = dialog;
         m_HideOnEnd = hideOnEnd;
         m_CurrentLine = -1;
+        m_Ended = false;
 
-        m_Input.EnableUI();
+        m_Input.AcquireUI(this);
 
         gameObject.SetActive(true);
         ShowNextLine();
@@ -164,11 +166,18 @@ public class UIDialog : MonoBehaviour
 
     private void Update()
     {
-        if (!m_Input || !m_Input.IsConfirmDown() || !m_Content.activeSelf)
+        if (m_Ended || m_Dialog == null || !m_Input || !m_Input.IsUIOwner(this) ||
+            !m_Content.activeSelf || !m_Input.IsConfirmDown())
             return;
 
+        if (m_AppearingText && !m_AppearingText.HasShownAll)
+        {
+            m_AppearingText.ShowAllText();
+            return;
+        }
         if (m_CurrentLine == m_Dialog.LineCount - 1)
         {
+            m_Ended = true;
             if (m_HideOnEnd)
                 Hide();
 
@@ -182,11 +191,17 @@ public class UIDialog : MonoBehaviour
 
     // --------------------------------------------------------------------
 
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        if (m_Input) m_Input.ReleaseUI(this);
+    }
+
     public void Hide()
     {
         gameObject.SetActive(false);
 
         if (m_Input)
-            m_Input.EnableGameplay();
+            m_Input.ReleaseUI(this);
     }
 }

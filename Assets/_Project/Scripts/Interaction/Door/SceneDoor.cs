@@ -22,6 +22,8 @@ public class SceneDoor : DoorBase
 
     public override void Interact(IInteractor interactor)
     {
+        if (interactor == null || !DoorTransitionController.Instance ||
+            DoorTransitionController.Instance.IsTransitioning) return;
         this.interactor = interactor;
 
         if (doorLock && doorLock.IsLocked && !doorLock.TryUnlock(interactor))

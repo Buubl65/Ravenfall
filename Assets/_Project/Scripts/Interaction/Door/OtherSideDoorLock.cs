@@ -3,13 +3,15 @@ public class OtherSideDoorLock : DoorLockBase
 {
     public override bool TryUnlock(IInteractor interactor)
     {
-        PlayLockedSound();
-        return false; 
+        if (IsLocked)
+            PlayLockedSound();
+        return !IsLocked;
     }
 
     public override bool TryUnlockFromExit(IInteractor interactor)
     {
-        Unlock();
+        if (IsLocked)
+            Unlock();
         return true;
     }
 }

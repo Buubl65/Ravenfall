@@ -20,6 +20,8 @@ public class AppearingText : MonoBehaviour
 
     private float m_CurrentTime;
     private float m_AudioTime;
+    private int m_CharacterCount;
+    private bool m_SettingText;
 
     public bool HasShownAll { get { return !enabled; } }
 
@@ -37,16 +39,16 @@ public class AppearingText : MonoBehaviour
 
     private void OnEnable()
     {
-        if (m_AppearOnEnable)
-        {
-            Show(m_Text.text);
-        }
+        if (m_AppearOnEnable && !m_SettingText)
+            if (!m_Text) m_Text = GetComponent<TMPro.TextMeshProUGUI>();
+        Show(m_Text.text);
     }
 
     // --------------------------------------------------------------------
 
     public void Show()
     {
+        if (!m_Text) m_Text = GetComponent<TMPro.TextMeshProUGUI>();
         Show(m_Text.text);
     }
 
@@ -54,19 +56,25 @@ public class AppearingText : MonoBehaviour
 
     public void Show(string text)
     {
+        if (!m_Text) m_Text = GetComponent<TMPro.TextMeshProUGUI>();
         m_CurrentTime = 0;
-
-        m_Text.text = text;
+        m_AudioTime = 0;
+        m_Text.text = text ?? string.Empty;
+        m_Text.ForceMeshUpdate(true);
+        m_CharacterCount = m_Text.textInfo.characterCount;
         m_Text.maxVisibleCharacters = 0;
         OnStartShowing?.Invoke();
 
+        m_SettingText = true;
         enabled = true;
+        m_SettingText = false;
     }
 
     // --------------------------------------------------------------------
 
     public void Clear()
     {
+        if (!m_Text) m_Text = GetComponent<TMPro.TextMeshProUGUI>();
         m_Text.text = "";
         enabled = false;
     }
@@ -75,34 +83,31 @@ public class AppearingText : MonoBehaviour
 
     private void Update()
     {
-        m_CurrentTime += m_UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-        if (m_CurrentTime > m_TimePerCharacter)
+        float delta = m_UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        m_CurrentTime += delta;
+        m_AudioTime += delta;
+        if (m_TimePerCharacter > 0f && m_CurrentTime < m_TimePerCharacter) return;
+        int advance = m_TimePerCharacter <= 0f ? m_CharacterCount : Mathf.FloorToInt(m_CurrentTime / m_TimePerCharacter);
+        if (m_TimePerCharacter > 0f) m_CurrentTime -= advance * m_TimePerCharacter;
+        m_Text.maxVisibleCharacters = Mathf.Min(m_CharacterCount, m_Text.maxVisibleCharacters + advance);
+        int last = m_Text.maxVisibleCharacters - 1;
+        // TMP character indices exclude rich-text markup and match visible glyphs.
+        if (last >= 0 && m_AudioSource && m_CharacterClips != null && m_CharacterClips.Length > 0 &&
+            m_AudioTime >= m_TimePerSound && !char.IsWhiteSpace(m_Text.textInfo.characterInfo[last].character))
         {
-            m_CurrentTime = 0f;
-            m_Text.maxVisibleCharacters = m_Text.maxVisibleCharacters + 1;
-            if (m_Text.maxVisibleCharacters >= m_Text.text.Length)
-            {
-                enabled = false;
-                OnShowAll?.Invoke();
-            }
+            m_AudioTime = 0f;
+            AudioClip clip = m_CharacterClips[Random.Range(0, m_CharacterClips.Length)];
+            if (clip) m_AudioSource.PlayOneShot(clip);
         }
-
-        if (m_AudioSource && m_CharacterClips.Length > 0)
-        {
-            m_AudioTime += m_UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            if (m_AudioTime > m_TimePerSound && m_Text.maxVisibleCharacters > 0 && m_Text.text[m_Text.maxVisibleCharacters - 1] != ' ')
-            {
-                m_AudioTime = 0;
-                m_AudioSource.PlayOneShot(m_CharacterClips[Random.Range(0, m_CharacterClips.Length)]);
-            }
-        }
+        if (m_Text.maxVisibleCharacters >= m_CharacterCount) ShowAllText();
     }
 
     // --------------------------------------------------------------------
 
     public void ShowAllText()
     {
-        m_Text.maxVisibleCharacters = m_Text.text.Length;
+        if (HasShownAll) return;
+        m_Text.maxVisibleCharacters = m_CharacterCount;
         enabled = false;
         OnShowAll?.Invoke();
     }

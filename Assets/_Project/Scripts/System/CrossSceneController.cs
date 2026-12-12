@@ -11,6 +11,7 @@ public class CrossSceneController : MonoBehaviour
     [SerializeField] private float fadeDuration = 0.5f;
 
     private bool isTransitioning;
+    public bool IsTransitioning => isTransitioning;
 
     private void Awake()
     {
@@ -24,11 +25,35 @@ public class CrossSceneController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnDestroy() { if (Instance == this) Instance = null; }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        CancelTransition();
+    }
+
+    // Also used by the persistent operation's finally block on cancellation.
+    public void CancelTransition()
+    {
+        isTransitioning = false;
+        if (fadeCanvas)
+        {
+            fadeCanvas.alpha = 0f;
+            fadeCanvas.blocksRaycasts = false;
+        }
+    }
+
     public IEnumerator LoadLevelRoutine(string sceneName)
     {
         if (isTransitioning)
             yield break;
 
+        if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"Scene is not available: {sceneName}", this);
+            yield break;
+        }
         isTransitioning = true;
 
         yield return FadeToBlack();
@@ -65,7 +90,7 @@ public class CrossSceneController : MonoBehaviour
 
         while (time < fadeDuration)
         {
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             fadeCanvas.alpha = Mathf.Clamp01(time / fadeDuration);
             yield return null;
         }
@@ -82,7 +107,7 @@ public class CrossSceneController : MonoBehaviour
 
         while (time < fadeDuration)
         {
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             fadeCanvas.alpha = 1f - Mathf.Clamp01(time / fadeDuration);
             yield return null;
         }
