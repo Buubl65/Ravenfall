@@ -22,6 +22,7 @@ public class UIDocument : MonoBehaviour
     [SerializeField] private UnityEvent m_OnUniquePageShown;
 
     private DocumentData m_CurrentData;
+    private DocumentLog m_Log;
     private int m_CurrentPage;
     private Coroutine m_FadeRoutine;
 
@@ -37,13 +38,16 @@ public class UIDocument : MonoBehaviour
 
     // --------------------------------------------------------------------
 
-    public void Show(DocumentData data)
+    public void Show(DocumentData data) => Show(data, null);
+
+    public void Show(DocumentData data, DocumentLog log)
     {
         if (data == null || data.Pages == null || data.Pages.Length == 0 || !m_Input)
             return;
         if (m_FadeRoutine != null) StopCoroutine(m_FadeRoutine);
         m_FadeRoutine = null;
         m_CurrentData = data;
+        m_Log = log;
 
         m_PageNumber.gameObject.SetActive(data.ShowPageCount);
 
@@ -161,6 +165,8 @@ public class UIDocument : MonoBehaviour
 
     private void Hide()
     {
+        m_Log?.SetRead(m_CurrentData, true);
+        m_Log = null;
         PlayClip(m_CurrentData.CloseClip);
 
         gameObject.SetActive(false);
