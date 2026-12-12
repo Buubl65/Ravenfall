@@ -6,6 +6,7 @@ public interface IInventoryReader
 
 public interface IItemInventory : IInventoryReader
 {
+    bool TryAddItem(ItemData item, int quantity = 1);
     void AddItem(ItemData item, int quantity = 1);
     bool RemoveItem(ItemData item, int quantity = 1);
 }

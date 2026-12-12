@@ -12,17 +12,23 @@ public class Inventory : IItemInventory
 
     public void AddItem(ItemData item, int quantity = 1)
     {
-        if (item == null || quantity <= 0)
-            return;
+        if (item != null && quantity > 0 && !TryAddItem(item, quantity))
+            throw new OverflowException("Inventory quantity exceeds Int32.MaxValue.");
+    }
+
+    public bool TryAddItem(ItemData item, int quantity = 1)
+    {
+        if (item == null || quantity <= 0) return false;
 
         _items.TryGetValue(item, out int current);
         // Reject overflow before mutating the inventory.
         if (current > int.MaxValue - quantity)
-            throw new OverflowException("Inventory quantity exceeds Int32.MaxValue.");
+            return false;
         _items[item] = current + quantity;
 
         OnItemAdded?.Invoke();
         OnChanged?.Invoke();
+        return true;
     }
 
     public bool HasItem(ItemData item, int quantity = 1)

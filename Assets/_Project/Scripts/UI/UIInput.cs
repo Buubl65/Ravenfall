@@ -54,6 +54,17 @@ public class UIInput : MonoBehaviour
     }
     public bool IsUIOwner(Object owner) => uiOwners.Count > 0 && uiOwners[uiOwners.Count - 1] == owner;
 
+    public bool TryGetPointerPress(Object owner, out Vector2 position)
+    {
+        position = default;
+        if (!IsUIOwner(owner)) return false;
+        var map = playerInput.currentActionMap;
+        var point = map?.FindAction("Point");
+        if (point == null || map.FindAction("Click")?.WasPressedThisFrame() != true) return false;
+        position = point.ReadValue<Vector2>();
+        return true;
+    }
+
     public void EnableUI()
     {
         SwitchMap(uiMap);

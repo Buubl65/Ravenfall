@@ -12,12 +12,18 @@ public abstract class Closeup : MonoBehaviour
 
     private enum CloseupState { Inactive, Activating, Active, Deactivating }
     private CloseupState state;
-    private void OnDisable()
+    public bool IsActive => state == CloseupState.Active;
+    public bool IsInactive => state == CloseupState.Inactive;
+    public event Action Closed;
+
+    protected virtual void OnDisable()
     {
         StopAllCoroutines();
         GamePause.Release(this);
+        bool wasOpen = !IsInactive;
         state = CloseupState.Inactive;
         if (fadeCanvas) { fadeCanvas.alpha = 0f; fadeCanvas.blocksRaycasts = false; }
+        if (wasOpen) Closed?.Invoke();
     }
     public abstract IEnumerator ActivationRoutine();
     public abstract IEnumerator DeactivationRoutine();
@@ -31,7 +37,8 @@ public abstract class Closeup : MonoBehaviour
 
     public void Deactivate(float delay = 0f)
     {
-        if (state != CloseupState.Active || !isActiveAndEnabled) return;
+        if (IsInactive || state == CloseupState.Deactivating || !isActiveAndEnabled) return;
+        StopAllCoroutines();
         state = CloseupState.Deactivating;
         StartCoroutine(EndCloseupRoutine(DeactivationRoutine, delay));
     }
@@ -63,6 +70,7 @@ public abstract class Closeup : MonoBehaviour
         if (pauseGame)
             GamePause.Release(this);
         state = CloseupState.Inactive;
+        Closed?.Invoke();
     }
 
     private IEnumerator Fade(float from, float to, float duration)
