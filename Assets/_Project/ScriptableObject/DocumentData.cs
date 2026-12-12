@@ -13,6 +13,9 @@ public class DocumentData : ScriptableObject
         public Color ImageColor = Color.white;
     }
 
+    [SerializeField] private string title;
+    public string Title => string.IsNullOrWhiteSpace(title) ? name : title;
+
     public Sprite Image;
     public bool ShowImageOnRead = true;
     public bool ShowPageCount = true;

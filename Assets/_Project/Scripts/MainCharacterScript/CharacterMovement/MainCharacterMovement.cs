@@ -15,6 +15,7 @@ public class MainCharacterMovement : MonoBehaviour
 
     private Vector2 moveInput;
     private bool isSprinting;
+    private float verticalSpeed;
 
     public Vector2 MoveInput => moveInput;
     public bool IsRunning => isSprinting;
@@ -31,6 +32,7 @@ public class MainCharacterMovement : MonoBehaviour
     {
         moveInput = Vector2.zero;
         isSprinting = false;
+        verticalSpeed = 0f;
     }
 
     public void OnMove(InputValue value)
@@ -51,20 +53,18 @@ public class MainCharacterMovement : MonoBehaviour
 
     private void Update()
     {
-        if (Mathf.Abs(moveInput.x) > 0.01f)
-        {
-            float rotation = moveInput.x * rotationSpeed * Time.deltaTime;
-            transform.Rotate(0f, rotation, 0f);
-        }
-        
-        if (Mathf.Abs(moveInput.y) > 0.01f)
-        {
-            Vector3 moveDirection = transform.forward * moveInput.y;
-            float speed = isSprinting ? runSpeed : moveSpeed;
+        float dt = Time.deltaTime;
+        if (dt <= 0f || !controller.enabled) return;
 
-            controller.Move(
-                moveDirection * speed * Time.deltaTime
-            );
-        }
+        if (Mathf.Abs(moveInput.x) > 0.01f)
+            transform.Rotate(0f, moveInput.x * rotationSpeed * dt, 0f);
+
+        float speed = isSprinting ? runSpeed : moveSpeed;
+        float forwardSpeed = Mathf.Abs(moveInput.y) > 0.01f ? moveInput.y * speed : 0f;
+        verticalSpeed += Physics.gravity.y * dt;
+        Vector3 velocity = transform.forward * forwardSpeed + Vector3.up * verticalSpeed;
+        CollisionFlags hits = controller.Move(velocity * dt);
+        if ((hits & CollisionFlags.Below) != 0 && verticalSpeed < 0f)
+            verticalSpeed = -2f; // Keep contact while walking downhill.
     }
 }

@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $assembly = Join-Path $OutputDirectory 'DomainChecks.dll'
 $arguments = @('/nologo', '/target:exe', '/langversion:9.0', ('/out:"{0}"' -f $assembly))
 $arguments += Get-ChildItem $refFolder.FullName -Filter '*.dll' | ForEach-Object { '/reference:"{0}"' -f $_.FullName }
-$sources = @('Scripts/MainCharacterScript/Inventory/Inventory.cs', 'Scripts/Interface/IItemInventory.cs', 'Scripts/Puzzle/SequenceMatcher.cs', 'Scripts/System/GamePause.cs', 'Tests~/TestDoubles.cs', 'Tests~/DomainChecks.cs')
+$sources = @('Scripts/MainCharacterScript/Inventory/Inventory.cs', 'Scripts/MainCharacterScript/Inventory/DocumentLog.cs', 'Scripts/Interface/IItemInventory.cs', 'Scripts/Puzzle/SequenceMatcher.cs', 'Scripts/System/GamePause.cs', 'Tests~/TestDoubles.cs', 'Tests~/DomainChecks.cs')
 $arguments += $sources | ForEach-Object { '"{0}"' -f (Join-Path $projectRoot $_) }
 $responseFile = Join-Path $OutputDirectory 'tests.rsp'
 $arguments | Set-Content -LiteralPath $responseFile -Encoding utf8

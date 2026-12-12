@@ -15,6 +15,16 @@ public class UIInput : MonoBehaviour
     private Vector2 navigateInput;
     private bool confirmPressed;
     private bool cancelPressed;
+    public event System.Action InventoryRequested;
+
+    public void OnPrevious(InputValue value)
+    {
+        if (value.isPressed && uiOwners.Count == 0 && playerInput.currentActionMap?.name == gameplayMap)
+            InventoryRequested?.Invoke();
+    }
+
+    private IMenuInputReceiver ActiveReceiver =>
+        uiOwners.Count > 0 ? uiOwners[uiOwners.Count - 1] as IMenuInputReceiver : null;
 
     private void Awake()
     {
@@ -74,17 +84,24 @@ public class UIInput : MonoBehaviour
     public void OnNavigate(InputValue value)
     {
         navigateInput = value.Get<Vector2>();
+        ActiveReceiver?.Navigate(navigateInput);
     }
 
     public void OnConfirm(InputValue value)
     {
-        if (value.isPressed)
+        if (!value.isPressed) return;
+        if (ActiveReceiver is IMenuInputReceiver receiver)
+            receiver.Confirm();
+        else
             confirmPressed = true;
     }
 
     public void OnCancel(InputValue value)
     {
-        if (value.isPressed)
+        if (!value.isPressed) return;
+        if (ActiveReceiver is IMenuInputReceiver receiver)
+            receiver.Cancel();
+        else
             cancelPressed = true;
     }
 

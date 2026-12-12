@@ -34,6 +34,20 @@ internal static class DomainChecks
         try { inventory.AddItem(item); } catch (OverflowException) { overflow = true; }
         Check(overflow && inventory.HasItem(item, int.MaxValue), "Overflow is atomic");
 
+        var log = new DocumentLog();
+        var note = new DocumentData();
+        int readChanges = 0;
+        log.ReadStateChanged += _ => readChanges++;
+        log.SetRead(note, true);
+        Check(!log.IsUnread(note) && readChanges == 0, "Undiscovered document cannot be marked");
+        Check(log.AddDocument(note) && log.IsUnread(note), "Found document starts unread");
+        log.SetRead(note, true);
+        log.SetRead(note, true);
+        Check(!log.IsUnread(note) && readChanges == 1, "Reading changes the state once");
+        Check(!log.AddDocument(note) && !log.IsUnread(note), "Duplicate pickup preserves read status");
+        log.SetRead(note, false);
+        Check(log.IsUnread(note) && readChanges == 2, "Reader can mark a document unread");
+
         var matcher = new SequenceMatcher<string>();
         var solution = new[] { "A", "B", "A" };
         Check(!matcher.Add("X", solution, true), "Partial sequence");

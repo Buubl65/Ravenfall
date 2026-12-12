@@ -2,12 +2,20 @@ using UnityEngine;
 
 public class InventoryHolder : MonoBehaviour
 {
+    [SerializeField] private bool keepPlayerDocumentsBetweenScenes;
+    private static DocumentLog playerSessionDocuments;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void StartSession() => playerSessionDocuments = new DocumentLog();
+
     private Inventory _inventory;
     private DocumentLog _documentLog;
 
     // Access is safe regardless of Awake ordering between components.
     public Inventory Inventory => _inventory ??= new Inventory();
-    public DocumentLog DocumentLog => _documentLog ??= new DocumentLog();
+    public DocumentLog DocumentLog => keepPlayerDocumentsBetweenScenes
+        ? playerSessionDocuments ??= new DocumentLog()
+        : _documentLog ??= new DocumentLog();
 
     private void Awake()
     {
@@ -18,8 +26,5 @@ public class InventoryHolder : MonoBehaviour
     {
         if (_inventory == null)
             _inventory = new Inventory();
-
-        if (_documentLog == null)
-            _documentLog = new DocumentLog();
     }
 }

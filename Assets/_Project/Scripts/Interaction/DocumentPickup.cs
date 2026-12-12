@@ -20,7 +20,7 @@ public class DocumentPickup : MonoBehaviour, IInteractable
         if (log == null) return;
         m_Taken = true;
         log.AddDocument(m_Document);
-        if (m_UIDocument) m_UIDocument.Show(m_Document);
+        if (m_UIDocument) m_UIDocument.Show(m_Document, log);
 
         if (m_DestroyOnPickup)
             Destroy(gameObject);

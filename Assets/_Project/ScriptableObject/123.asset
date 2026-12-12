@@ -15,4 +15,5 @@ MonoBehaviour:
   itemId: 1
   itemName: "\u041A\u043B\u044E\u0447"
   itemType: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5fb5f61203474deaa57fde1b2bc91220, type: 3}
+  description: Старий латунний ключ. На борідці видно сліди зношення.
