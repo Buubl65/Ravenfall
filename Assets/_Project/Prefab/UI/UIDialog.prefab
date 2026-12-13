@@ -119,6 +119,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIDialog
   m_Content: {fileID: 467250110101803025}
   m_Text: {fileID: 467250109726245310}
+  onDialogEnded:
+    m_PersistentCalls:
+      m_Calls: []
   m_Input: {fileID: 0}
 --- !u!82 &-3855883561375512617
 AudioSource:
@@ -253,8 +256,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 259.89133, y: -60.754997}
-  m_SizeDelta: {x: 459.78265, y: 0}
+  m_AnchoredPosition: {x: 292.57477, y: -65.240005}
+  m_SizeDelta: {x: 525.14954, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &467250109726245309
 CanvasRenderer:
@@ -286,8 +289,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua...
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b1e43445764b74f43bd95a97e1e5d5af, type: 2}
+  m_sharedMaterial: {fileID: -6161164952447976782, guid: b1e43445764b74f43bd95a97e1e5d5af, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
