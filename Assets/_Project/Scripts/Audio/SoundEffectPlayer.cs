@@ -37,9 +37,15 @@ public class SoundEffectPlayer : MonoBehaviour
         if (evt == null || !source || soundEffects == null || evt.animatorClipInfo.weight <= 0.5f)
             return;
 
+        PlayById(evt.stringParameter);
+    }
+
+    public void PlayById(string identifier)
+    {
+        if (!source || soundEffects == null) return;
         foreach (var sfx in soundEffects)
         {
-            if (sfx == null || sfx.Identifier != evt.stringParameter)
+            if (sfx == null || sfx.Identifier != identifier)
                 continue;
 
             if (!sfx.Selector && (sfx.Cues == null || sfx.Cues.Length == 0)) continue;

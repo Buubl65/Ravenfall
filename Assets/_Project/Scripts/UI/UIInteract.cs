@@ -54,7 +54,7 @@ public class UIInteract : MonoBehaviour, IInteractionPrompter
 
     public void Hide()
     {
-        m_Panel.SetActive(false);
+        if (m_Panel) m_Panel.SetActive(false);
     }
 
     // --------------------------------------------------------------------

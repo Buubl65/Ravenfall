@@ -14,6 +14,7 @@ public class PickupItem : MonoBehaviour, IInteractable
     public static event Action<ItemData> ItemPickedUp;
 
     private bool taken = false;
+    public bool IsTaken => taken;
 
     private void Awake()
     {
@@ -27,12 +28,22 @@ public class PickupItem : MonoBehaviour, IInteractable
 
     public void Interact(IInteractor interactor)
     {
+        TryCollect(interactor);
+    }
+
+    public bool TryCollect(IInteractor interactor)
+    {
         if (taken || itemData == null || interactor?.Inventory == null)
-            return;
+            return false;
 
+        // Inventory observers can trigger another interaction synchronously.
         taken = true;
-
-        interactor.Inventory.AddItem(itemData, amount);
+        if (!interactor.Inventory.TryAddItem(itemData, amount))
+        {
+            taken = false;
+            return false;
+        }
+        gameObject.SetActive(false);
         Debug.Log($"Підібрано: {itemData.name} x{amount}");
 
         if (pickupSound)
@@ -40,6 +51,6 @@ public class PickupItem : MonoBehaviour, IInteractable
 
         OnItemPickedUp?.Invoke(itemData);
         ItemPickedUp?.Invoke(itemData);
-        gameObject.SetActive(false);
+        return true;
     }
 }

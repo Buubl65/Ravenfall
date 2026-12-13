@@ -15,8 +15,11 @@ public abstract class PuzzleBase : MonoBehaviour
             return;
 
         solved = true;
+        OnSolutionAccepted();
         OnSolved?.Invoke();
     }
+
+    protected virtual void OnSolutionAccepted() { }
 
     //public void MarkSolvedFromSave()
     //{
