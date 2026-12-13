@@ -14,7 +14,6 @@ public class MainCharacterAnimator : MonoBehaviour
 
     private static readonly int SpeedParam = Animator.StringToHash("Speed");
     private static readonly int IsIdleLongParam = Animator.StringToHash("IsIdleLong");
-    private static readonly int AttackParam = Animator.StringToHash("Attack");
 
     private float idleTimer;
 
@@ -26,16 +25,6 @@ public class MainCharacterAnimator : MonoBehaviour
             animator = GetComponentInChildren<Animator>();
 
         Debug.Assert(animator, "MainCharacterAnimator потребує призначеного Animator", gameObject);
-    }
-
-    private void OnEnable()
-    {
-        movement.OnAttackPressed += HandleAttackPressed;
-    }
-
-    private void OnDisable()
-    {
-        movement.OnAttackPressed -= HandleAttackPressed;
     }
 
     private void Update()
@@ -58,11 +47,5 @@ public class MainCharacterAnimator : MonoBehaviour
 
         idleTimer = isMoving ? 0f : idleTimer + Time.deltaTime;
         animator.SetBool(IsIdleLongParam, idleTimer >= longIdleDelay);
-    }
-
-    private void HandleAttackPressed()
-    {
-        if (animator)
-            animator.SetTrigger(AttackParam);
     }
 }

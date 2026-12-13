@@ -120,6 +120,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd06680a540a3b14d914d9d42fc0e6c0, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMelee
+  stick: {fileID: 11400000, guid: b09f8ccb96e167744acc0f2f9b97051e, type: 2}
+  heldModel: {fileID: 6533457028315296654, guid: 9b475b582eaccf047b53b1caa34f484b, type: 3}
+  swing: {fileID: 8300000, guid: 5f4f0c2719565dd419689da0290b9876, type: 3}
   damage: 25
   reach: 1.65
   cooldown: 0.85
