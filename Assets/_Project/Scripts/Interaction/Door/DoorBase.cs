@@ -10,6 +10,19 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
     public DoorAnimation Animation => animation;
 
     public event Action OnDoorOpened;
+    [SerializeField] private UnityEngine.Events.UnityEvent onDoorOpened = new();
+
+    // These portals teleport the player. The physical panel stays closed.
+    protected virtual void Start()
+    {
+        if (!TryGetComponent<BoxCollider>(out var panel) || panel.isTrigger ||
+            TryGetComponent<UnityEngine.AI.NavMeshObstacle>(out _)) return;
+        var obstacle = gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+        obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+        obstacle.center = panel.center;
+        obstacle.size = panel.size;
+        obstacle.carving = true;
+    }
     public event Action OnDoorLocked;
 
     protected IInteractor interactor;
@@ -22,6 +35,7 @@ public abstract class DoorBase : MonoBehaviour, IInteractable
     {
         Debug.Log("Двері відкриті.");
         OnDoorOpened?.Invoke();
+        onDoorOpened?.Invoke();
     }
 
     protected virtual void LockDoor()

@@ -58,6 +58,7 @@ public class UIDialog : MonoBehaviour
 
     /// Спрацьовує після останньої репліки (коли гравець натиснув Confirm)
     public event Action OnDialogEnded;
+    [SerializeField] private UnityEngine.Events.UnityEvent onDialogEnded = new();
 
     private int m_CurrentLine;
     private DialogData m_Dialog;
@@ -182,6 +183,7 @@ public class UIDialog : MonoBehaviour
                 Hide();
 
             OnDialogEnded?.Invoke();
+            onDialogEnded?.Invoke();
         }
         else
         {

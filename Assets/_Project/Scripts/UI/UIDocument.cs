@@ -20,6 +20,13 @@ public class UIDocument : MonoBehaviour
     [SerializeField] private UnityEvent m_OnMidPageShown;
     [SerializeField] private UnityEvent m_OnLastPageShown;
     [SerializeField] private UnityEvent m_OnUniquePageShown;
+    [System.Serializable]
+    private class ReadCallback
+    {
+        public DocumentData document = null;
+        public UnityEvent onRead = new();
+    }
+    [SerializeField] private ReadCallback[] m_ReadCallbacks = {};
 
     private DocumentData m_CurrentData;
     private DocumentLog m_Log;
@@ -165,12 +172,15 @@ public class UIDocument : MonoBehaviour
 
     private void Hide()
     {
+        var read = m_CurrentData;
         m_Log?.SetRead(m_CurrentData, true);
         m_Log = null;
         PlayClip(m_CurrentData.CloseClip);
 
         gameObject.SetActive(false);
         m_CurrentData = null;
+        foreach (var callback in m_ReadCallbacks)
+            if (callback.document == read) callback.onRead.Invoke();
 
         m_Input.ReleaseUI(this);
     }

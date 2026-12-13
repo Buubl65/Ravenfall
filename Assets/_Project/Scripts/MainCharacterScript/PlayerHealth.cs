@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PlayerHealth : MonoBehaviour, IInventoryHealthSource
+public sealed class PlayerHealth : MonoBehaviour, IInventoryHealthSource, IDamageable
 {
     [SerializeField, Min(1)] private int maxHealth = 100;
     private int missingHealth;

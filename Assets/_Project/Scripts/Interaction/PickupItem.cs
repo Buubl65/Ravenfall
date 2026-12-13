@@ -11,6 +11,7 @@ public class PickupItem : MonoBehaviour, IInteractable
     public int Amount => amount;
 
     public event Action<ItemData> OnItemPickedUp;
+    [SerializeField] private UnityEngine.Events.UnityEvent onPickedUp = new();
     public static event Action<ItemData> ItemPickedUp;
 
     private bool taken = false;
@@ -51,6 +52,7 @@ public class PickupItem : MonoBehaviour, IInteractable
 
         OnItemPickedUp?.Invoke(itemData);
         ItemPickedUp?.Invoke(itemData);
+        onPickedUp?.Invoke();
         return true;
     }
 }
