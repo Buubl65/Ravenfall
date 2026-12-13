@@ -4026,7 +4026,7 @@ MonoBehaviour:
   m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
-    TrackingTarget: {fileID: 706411703}
+    TrackingTarget: {fileID: 0}
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
@@ -4057,13 +4057,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 908277890}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.07837382, y: -0.59473306, z: 0.058413435, w: 0.79795873}
-  m_LocalPosition: {x: 1.38, y: 3.47, z: -3.49}
+  m_LocalRotation: {x: 0.11266209, y: 0.35587192, z: -0.04326412, w: 0.9267096}
+  m_LocalPosition: {x: -14.17, y: 2.56, z: -4.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 7.965, y: 3.91, z: 8.385}
+  m_LocalEulerAnglesHint: {x: 27.794, y: 71.971, z: 7.937}
 --- !u!1 &946004246
 GameObject:
   m_ObjectHideFlags: 0
@@ -5785,12 +5785,16 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
-  - key: {fileID: -2614424346996159753, guid: 77eec84dbf6aded4f98d2cf69799766c, type: 2}
-    value: {fileID: 338218916}
   - key: {fileID: 1202430117415645863, guid: 77eec84dbf6aded4f98d2cf69799766c, type: 2}
     value: {fileID: 535462871}
+  - key: {fileID: 7825639528091081674, guid: 77eec84dbf6aded4f98d2cf69799766c, type: 2}
+    value: {fileID: 338218916}
   m_ExposedReferences:
     m_References:
+    - 6c30bd8f19deeeb428eddc1b43de8dc1: {fileID: 908277892}
+    - bb08c3b577df33c4596916a7ccd70856: {fileID: 908277890}
+    - 3887d106af74cc64ab8402fef6d15474: {fileID: 1410672736}
+    - bbeed0a7302dde1408570f828fb4bfec: {fileID: 908277892}
     - 8745f7a02d0527f41bd8198a2e9f58dc: {fileID: 546084057}
 --- !u!1 &1486275740
 GameObject:

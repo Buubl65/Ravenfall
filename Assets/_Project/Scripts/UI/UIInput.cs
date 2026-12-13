@@ -19,7 +19,8 @@ public class UIInput : MonoBehaviour
 
     public void OnPrevious(InputValue value)
     {
-        if (value.isPressed && uiOwners.Count == 0 && playerInput.currentActionMap?.name == gameplayMap)
+        if (value.isPressed && !CutsceneController.BlocksPlayerControl &&
+            uiOwners.Count == 0 && playerInput.currentActionMap?.name == gameplayMap)
             InventoryRequested?.Invoke();
     }
 

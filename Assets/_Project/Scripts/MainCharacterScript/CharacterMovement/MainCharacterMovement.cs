@@ -17,8 +17,8 @@ public class MainCharacterMovement : MonoBehaviour
     private bool isSprinting;
     private float verticalSpeed;
 
-    public Vector2 MoveInput => moveInput;
-    public bool IsRunning => isSprinting;
+    public Vector2 MoveInput => CutsceneController.BlocksPlayerControl ? Vector2.zero : moveInput;
+    public bool IsRunning => !CutsceneController.BlocksPlayerControl && isSprinting;
 
     public event Action OnAttackPressed;
 
@@ -47,7 +47,7 @@ public class MainCharacterMovement : MonoBehaviour
 
     public void OnAttack(InputValue value)
     {
-        if (value.isPressed)
+        if (value.isPressed && !CutsceneController.BlocksPlayerControl)
             OnAttackPressed?.Invoke();
     }
 
@@ -56,11 +56,12 @@ public class MainCharacterMovement : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0f || !controller.enabled) return;
 
-        if (Mathf.Abs(moveInput.x) > 0.01f)
-            transform.Rotate(0f, moveInput.x * rotationSpeed * dt, 0f);
+        Vector2 input = MoveInput;
+        if (Mathf.Abs(input.x) > 0.01f)
+            transform.Rotate(0f, input.x * rotationSpeed * dt, 0f);
 
-        float speed = isSprinting ? runSpeed : moveSpeed;
-        float forwardSpeed = Mathf.Abs(moveInput.y) > 0.01f ? moveInput.y * speed : 0f;
+        float speed = IsRunning ? runSpeed : moveSpeed;
+        float forwardSpeed = Mathf.Abs(input.y) > 0.01f ? input.y * speed : 0f;
         verticalSpeed += Physics.gravity.y * dt;
         Vector3 velocity = transform.forward * forwardSpeed + Vector3.up * verticalSpeed;
         CollisionFlags hits = controller.Move(velocity * dt);

@@ -92,7 +92,7 @@ public sealed class InteractionSystem : MonoBehaviour
             transform.forward
         );
 
-        if (_interactAction.enabled && Physics.Raycast(
+        if (!CutsceneController.BlocksPlayerControl && _interactAction.enabled && Physics.Raycast(
                 ray,
                 out RaycastHit hit,
                 interactionDistance,
