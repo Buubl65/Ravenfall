@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -77,7 +78,25 @@ public class CrossSceneController : MonoBehaviour
         SetFade(fadeCanvas, 0);
     }
 
-    public IEnumerator LoadLevelRoutine(string sceneName)
+    internal void StartNewGame(string sceneName)
+    {
+        if (!IsTransitioning) StartCoroutine(NewGameRoutine(sceneName));
+    }
+
+    private IEnumerator NewGameRoutine(string sceneName)
+    {
+        try
+        {
+            yield return LoadLevelRoutine(sceneName, true);
+            if (IsTransitioning) yield return FinishTransition();
+        }
+        finally
+        {
+            if (IsTransitioning) CancelTransition();
+        }
+    }
+
+    public IEnumerator LoadLevelRoutine(string sceneName, bool newGame = false)
     {
         if (IsTransitioning) yield break;
         if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
@@ -88,16 +107,73 @@ public class CrossSceneController : MonoBehaviour
 
         IsTransitioning = true;
         GamePause.Acquire(this);
-        yield return Fade(fadeCanvas ? fadeCanvas : overlay, 0, 1);
+        if (!newGame) yield return Fade(fadeCanvas ? fadeCanvas : overlay, 0, 1);
         SetFade(overlay, 1);
-        GameSession.Capture(SceneManager.GetActiveScene());
+        if (newGame) GameSession.BeginNewGame();
+        else GameSession.Capture(SceneManager.GetActiveScene());
         yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
     }
 
     public IEnumerator FinishTransition()
     {
+        // For a door, wait after the teleport so we warm the destination view.
+        yield return WaitForSceneRendering();
         yield return Fade(overlay, 1, 0);
         CancelTransition();
+    }
+
+    private static IEnumerator WaitForSceneRendering()
+    {
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) yield break;
+
+        int lastRender = -1;
+        void Rendered(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera.cameraType == CameraType.Game && (!camera.targetTexture || camera == Camera.main))
+                lastRender = Time.frameCount;
+        }
+
+        RenderPipelineManager.endCameraRendering += Rendered;
+        try
+        {
+            int seen = -1;
+            int readyFrames = 0;
+            float quietTime = 0;
+            GraphicsFence? fence = null;
+            while (true)
+            {
+                yield return null;
+#if UNITY_EDITOR
+                if (UnityEditor.ShaderUtil.anythingCompiling)
+                {
+                    readyFrames = 0;
+                    quietTime = 0;
+                    fence = null;
+                    seen = lastRender;
+                    continue;
+                }
+#endif
+                if (fence.HasValue)
+                {
+                    if (fence.Value.passed) break;
+                    continue;
+                }
+                // A batch editor or a scene without a main camera may not present a Game view.
+                if (lastRender == seen && !Application.isBatchMode && Camera.main &&
+                    GraphicsSettings.currentRenderPipeline != null) continue;
+                seen = lastRender;
+                readyFrames++;
+                quietTime += Time.unscaledDeltaTime;
+                if (readyFrames < 3 || quietTime < .25f) continue;
+                // D3D11 can report fence support without supporting async queue polling.
+                if (!SystemInfo.supportsGraphicsFence || !SystemInfo.supportsAsyncCompute) break;
+                fence = Graphics.CreateAsyncGraphicsFence();
+            }
+        }
+        finally
+        {
+            RenderPipelineManager.endCameraRendering -= Rendered;
+        }
     }
 
     private IEnumerator Fade(CanvasGroup group, float from, float to)

@@ -2,7 +2,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public sealed class MainMenu : MonoBehaviour
@@ -89,8 +88,8 @@ public sealed class MainMenu : MonoBehaviour
             yield return FadeText(1, 0);
         }
         story.alpha = 0;
-        GameSession.BeginNewGame();
-        yield return SceneManager.LoadSceneAsync(firstLevel);
+        // The menu and its own blackout are destroyed when the new scene activates.
+        CrossSceneController.Ensure().StartNewGame(firstLevel);
     }
 
     private IEnumerator FadeText(float from, float to)
