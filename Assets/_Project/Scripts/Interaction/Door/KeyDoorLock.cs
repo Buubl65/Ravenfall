@@ -7,6 +7,7 @@ public class KeyDoorLock : DoorLockBase
     [SerializeField] private bool useKeyBothSides = true;
 
     private readonly KeyChecker keyChecker = new();
+    internal ItemData SharedKey => useKeyBothSides ? requiredKey : null;
 
     protected override void Awake()
     {

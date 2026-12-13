@@ -1,6 +1,7 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System.Collections;
+using UnityEngine.UI;
 
 public class CrossSceneController : MonoBehaviour
 {
@@ -8,111 +9,111 @@ public class CrossSceneController : MonoBehaviour
 
     [Header("Fade")]
     [SerializeField] private CanvasGroup fadeCanvas;
-    [SerializeField] private float fadeDuration = 0.5f;
+    [SerializeField, Min(0)] private float fadeDuration = .5f;
+    private CanvasGroup overlay;
+    public bool IsTransitioning { get; private set; }
 
-    private bool isTransitioning;
-    public bool IsTransitioning => isTransitioning;
-
+    // The authored component can live on a child of Core or even on level geometry.
+    // Only the dedicated runner and its overlay survive the level change.
     private void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance == this) return;
+        var runner = Ensure();
+        runner.fadeDuration = fadeDuration;
+        if (fadeCanvas)
         {
-            Destroy(gameObject);
-            return;
+            runner.fadeCanvas = fadeCanvas;
+            SetFade(fadeCanvas, 0);
         }
-
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
-    private void OnDestroy() { if (Instance == this) Instance = null; }
+    internal static CrossSceneController Ensure()
+    {
+        if (Instance) return Instance;
+        var host = new GameObject("Level transition");
+        host.SetActive(false);
+        DontDestroyOnLoad(host);
+        Instance = host.AddComponent<CrossSceneController>();
+        host.SetActive(true);
+        Instance.overlay = CreateOverlay(host.transform);
+        return Instance;
+    }
+
+    private static CanvasGroup CreateOverlay(Transform parent)
+    {
+        var canvas = new GameObject("Fade", typeof(Canvas), typeof(CanvasGroup), typeof(GraphicRaycaster));
+        canvas.transform.SetParent(parent, false);
+        var screen = canvas.GetComponent<Canvas>();
+        screen.renderMode = RenderMode.ScreenSpaceOverlay;
+        screen.sortingOrder = short.MaxValue;
+        var image = new GameObject("Black", typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(canvas.transform, false);
+        image.color = Color.black;
+        image.rectTransform.anchorMin = Vector2.zero;
+        image.rectTransform.anchorMax = Vector2.one;
+        image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
+        var group = canvas.GetComponent<CanvasGroup>();
+        SetFade(group, 0);
+        return group;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
 
     private void OnDisable()
     {
+        if (Instance != this) return;
         StopAllCoroutines();
         CancelTransition();
     }
 
-    // Also used by the persistent operation's finally block on cancellation.
     public void CancelTransition()
     {
-        isTransitioning = false;
-        if (fadeCanvas)
-        {
-            fadeCanvas.alpha = 0f;
-            fadeCanvas.blocksRaycasts = false;
-        }
+        IsTransitioning = false;
+        GamePause.Release(this);
+        SetFade(overlay, 0);
+        SetFade(fadeCanvas, 0);
     }
 
     public IEnumerator LoadLevelRoutine(string sceneName)
     {
-        if (isTransitioning)
-            yield break;
-
+        if (IsTransitioning) yield break;
         if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError($"Scene is not available: {sceneName}", this);
-            yield break;
-        }
-        isTransitioning = true;
-
-        yield return FadeToBlack();
-
-        AsyncOperation load = SceneManager.LoadSceneAsync(sceneName);
-
-        if (load == null)
-        {
-            Debug.LogError($"Не вдалося завантажити сцену: {sceneName}");
-            isTransitioning = false;
+            Debug.LogError($"Scene is not available: {sceneName}");
             yield break;
         }
 
-        while (!load.isDone)
-            yield return null;
-
-        yield return null;
+        IsTransitioning = true;
+        GamePause.Acquire(this);
+        yield return Fade(fadeCanvas ? fadeCanvas : overlay, 0, 1);
+        SetFade(overlay, 1);
+        GameSession.Capture(SceneManager.GetActiveScene());
+        yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
     }
 
     public IEnumerator FinishTransition()
     {
-        yield return FadeFromBlack();
-        isTransitioning = false;
+        yield return Fade(overlay, 1, 0);
+        CancelTransition();
     }
 
-    private IEnumerator FadeToBlack()
+    private IEnumerator Fade(CanvasGroup group, float from, float to)
     {
-        if (fadeCanvas == null)
-            yield break;
-
-        fadeCanvas.blocksRaycasts = true;
-
-        float time = 0f;
-
-        while (time < fadeDuration)
+        for (float t = 0; t < fadeDuration; t += Time.unscaledDeltaTime)
         {
-            time += Time.unscaledDeltaTime;
-            fadeCanvas.alpha = Mathf.Clamp01(time / fadeDuration);
+            SetFade(group, Mathf.Lerp(from, to, t / fadeDuration));
             yield return null;
         }
-
-        fadeCanvas.alpha = 1f;
+        SetFade(group, to);
     }
 
-    private IEnumerator FadeFromBlack()
+    private static void SetFade(CanvasGroup group, float alpha)
     {
-        if (fadeCanvas == null)
-            yield break;
-
-        float time = 0f;
-
-        while (time < fadeDuration)
-        {
-            time += Time.unscaledDeltaTime;
-            fadeCanvas.alpha = 1f - Mathf.Clamp01(time / fadeDuration);
-            yield return null;
-        }
-
-        fadeCanvas.alpha = 0f;
-        fadeCanvas.blocksRaycasts = false;
+        if (!group) return;
+        group.alpha = alpha;
+        group.blocksRaycasts = alpha > 0;
     }
 }

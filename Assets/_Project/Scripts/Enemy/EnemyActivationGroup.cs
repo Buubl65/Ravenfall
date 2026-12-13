@@ -10,22 +10,39 @@ namespace Ravenfall.Enemies
         [Min(0)] public float interval = 1;
         private bool busy, used;
         private int generation;
+        private int next;
+
+        internal (bool used, int next) Capture() => (used, busy ? next : -1);
+
+        internal void Restore((bool used, int next) saved)
+        {
+            used = saved.used;
+            next = saved.next;
+            busy = next >= 0;
+        }
+
+        private void Start()
+        {
+            if (busy && generation == 0) StartCoroutine(Dispatch(++generation));
+        }
 
         public void Activate()
         {
             if (!isActiveAndEnabled || busy || (once && used)) return;
             used = busy = true;
+            next = 0;
             StartCoroutine(Dispatch(++generation));
         }
 
         private IEnumerator Dispatch(int ticket)
         {
-            for (int i = 0; i < enemies.Length; i++)
+            while (next < enemies.Length)
             {
-                if (enemies[i]) enemies[i].Activate();
-                if (ticket != generation) yield break;
-                if (sequential && interval > 0 && i + 1 < enemies.Length)
+                if (next > 0 && sequential && interval > 0)
                     yield return new WaitForSeconds(interval);
+                var enemy = enemies[next++];
+                if (enemy) enemy.Activate();
+                if (ticket != generation) yield break;
             }
             busy = false;
         }

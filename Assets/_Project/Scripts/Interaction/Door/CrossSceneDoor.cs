@@ -20,12 +20,15 @@ public class CrossSceneDoor : DoorBase
 
     public override void Interact(IInteractor interactor)
     {
-        if (interactor == null || !DoorTransitionController.Instance ||
-            DoorTransitionController.Instance.IsTransitioning ||
-            !CrossSceneController.Instance || CrossSceneController.Instance.IsTransitioning) return;
-        if (!Application.CanStreamedLevelBeLoaded(targetScene))
+        if (interactor == null || CrossSceneController.Ensure().IsTransitioning) return;
+        var transition = DoorTransitionController.Instance;
+        if (!transition)
+            transition = new GameObject("Door transition", typeof(AudioSource)).AddComponent<DoorTransitionController>();
+        if (transition.IsTransitioning) return;
+        if (string.IsNullOrWhiteSpace(exitDoorId) || string.IsNullOrWhiteSpace(targetScene) ||
+            !Application.CanStreamedLevelBeLoaded(targetScene))
         {
-            Debug.LogError($"Scene is not available: {targetScene}", this);
+            Debug.LogError($"Check Target Scene '{targetScene}' and Exit Door Id '{exitDoorId}'.", this);
             return;
         }
         this.interactor = interactor;
@@ -35,7 +38,7 @@ public class CrossSceneDoor : DoorBase
             return;
         }
         OpenDoor();
-        DoorTransitionController.Instance.Trigger(this, TransitionRoutine);
+        transition.Trigger(this, TransitionRoutine);
     }
 
     private IEnumerator TransitionRoutine()
@@ -43,10 +46,12 @@ public class CrossSceneDoor : DoorBase
         CrossSceneController controller = CrossSceneController.Instance;
         // The source scene and this door are destroyed during loading. The entire
         // load/teleport/fade operation must run on the persistent controller.
-        yield return controller.StartCoroutine(CompleteTransition(controller, targetScene, exitDoorId, interactor));
+        var key = doorLock is KeyDoorLock keyed ? keyed.SharedKey : null;
+        controller.StartCoroutine(CompleteTransition(controller, targetScene, exitDoorId, interactor, key));
+        while (controller && controller.IsTransitioning) yield return null;
     }
 
-    private static IEnumerator CompleteTransition(CrossSceneController controller, string scene, string exitId, IInteractor actor)
+    private static IEnumerator CompleteTransition(CrossSceneController controller, string scene, string exitId, IInteractor actor, ItemData key)
     {
         try
         {
@@ -62,10 +67,12 @@ public class CrossSceneDoor : DoorBase
             }
             if (actor == null || (actor is Object previousActor && !previousActor))
                 actor = Object.FindAnyObjectByType<PlayerInteractor>();
-            if (target && actor != null && !(actor is Object unityActor && !unityActor))
+            if (target && key && target.doorLock is KeyDoorLock partner && partner.SharedKey == key)
+                partner.SetLocked(false);
+            if (target && target.ExitPoint && actor != null && !(actor is Object unityActor && !unityActor))
                 TeleportInteractor(actor, target.ExitPoint);
             else
-                Debug.LogWarning($"Cannot place player at door '{exitId}' in '{scene}'. Ensure the destination scene contains a player or the original player persists.");
+                Debug.LogWarning($"Cannot place player at door '{exitId}' in '{scene}'. Check Door Id, Exit Point and PlayerInteractor.");
             yield return controller.FinishTransition();
         }
         finally

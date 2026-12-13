@@ -5,7 +5,16 @@ using UnityEngine;
 public sealed class PlayerHealth : MonoBehaviour, IInventoryHealthSource, IDamageable
 {
     [SerializeField, Min(1)] private int maxHealth = 100;
-    private int missingHealth;
+    private int localDamage;
+    private int missingHealth
+    {
+        get => CompareTag("Player") ? GameSession.PlayerDamage : localDamage;
+        set
+        {
+            if (CompareTag("Player")) GameSession.PlayerDamage = value;
+            else localDamage = value;
+        }
+    }
 
     public int MaxHealth => Mathf.Max(1, maxHealth);
     public int CurrentHealth => MaxHealth - Mathf.Min(missingHealth, MaxHealth);

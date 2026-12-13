@@ -9,6 +9,13 @@ public class DocumentPickup : MonoBehaviour, IInteractable
 
     private bool m_Taken;
 
+    private void Start()
+    {
+        if (!GameSession.Documents.HasDocument(m_Document)) return;
+        m_Taken = true;
+        if (m_DestroyOnPickup) gameObject.SetActive(false);
+    }
+
     public void Interact(IInteractor interactor)
     {
         if (m_Taken || m_Document == null)

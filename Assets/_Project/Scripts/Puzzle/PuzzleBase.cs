@@ -21,9 +21,16 @@ public abstract class PuzzleBase : MonoBehaviour
 
     protected virtual void OnSolutionAccepted() { }
 
-    //public void MarkSolvedFromSave()
-    //{
-    //    solved = true;
-    //    OnLoadedSolved?.Invoke();
-    //}
+    internal void RestoreSolved()
+    {
+        solved = true;
+        loaded = true;
+    }
+
+    private bool loaded;
+
+    protected virtual void Start()
+    {
+        if (loaded) OnLoadedSolved?.Invoke();
+    }
 }

@@ -18,6 +18,14 @@ public sealed class CashRegister : MonoBehaviour, IInteractable
         if (!reward) reward = GetComponentInChildren<PickupItem>(true);
     }
 
+    private void Start()
+    {
+        if (!puzzle.IsSolved || DrawerOpen) return;
+        DrawerOpen = true;
+        if (TryGetComponent<Animator>(out var animator) && animator.runtimeAnimatorController)
+            animator.Play("Open", 0, 1f);
+    }
+
     public string GetInteractionText() => !puzzle.IsSolved ? "Оглянути касу" :
         reward && reward.IsTaken ? "Каса порожня" : "Оглянути шухляду";
 

@@ -6,6 +6,8 @@ public class CutsceneTrigger : MonoBehaviour
     [SerializeField] private bool playOnce = true;
 
     private bool played;
+    internal bool Used => playOnce && played;
+    internal void RestoreUsed() => played = true;
 
     private void OnTriggerEnter(Collider other)
     {

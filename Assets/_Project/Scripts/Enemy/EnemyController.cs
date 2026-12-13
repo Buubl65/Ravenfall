@@ -36,9 +36,52 @@ namespace Ravenfall.Enemies
         private AudioSource source;
         private bool startRequested = true;
 
+        internal readonly struct Snapshot
+        {
+            public readonly int health;
+            public readonly bool active;
+            public readonly Pose pose;
+
+            public Snapshot(EnemyController enemy)
+            {
+                health = enemy.CurrentHealth;
+                active = enemy.state != enemy.inactive && enemy.state != enemy.dead;
+                pose = new Pose(enemy.transform.position, enemy.transform.rotation);
+            }
+        }
+
+        private Snapshot? deferred;
+        internal Snapshot? Capture() => state == null ? deferred : new Snapshot(this);
+
+        internal void Restore(Snapshot saved)
+        {
+            if (!gameObject.activeInHierarchy)
+            {
+                deferred = saved;
+                return;
+            }
+            Initialize();
+            startRequested = false;
+            Change(inactive);
+            transform.SetPositionAndRotation(saved.pose.position, saved.pose.rotation);
+            CurrentHealth = saved.health;
+            if (CurrentHealth == 0)
+            {
+                state = dead;
+                View.gameObject.SetActive(true);
+                View.Dormant();
+            }
+            else if (saved.active) Begin(false);
+        }
+
         private void Awake()
         {
             Initialize();
+            if (deferred.HasValue)
+            {
+                Restore(deferred.Value);
+                deferred = null;
+            }
             if (initial == EnemyStart.Active && startRequested) enabled = true;
         }
 
@@ -65,12 +108,17 @@ namespace Ravenfall.Enemies
             Initialize();
             startRequested = false;
             if (state != inactive) return;
+            Begin(initial == EnemyStart.Dormant);
+            OnActivated.Invoke();
+        }
+
+        private void Begin(bool waking)
+        {
             View.gameObject.SetActive(true);
             Move.SetActive(true);
             body.enabled = true;
             enabled = true;
-            Change(initial == EnemyStart.Dormant ? wake : idle);
-            OnActivated.Invoke();
+            Change(waking ? wake : idle);
         }
 
         public void Deactivate()

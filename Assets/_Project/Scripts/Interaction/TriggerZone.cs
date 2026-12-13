@@ -17,6 +17,9 @@ public class TriggerZone : MonoBehaviour
     private bool m_Entered;
     private bool m_Exited;
 
+    internal bool Used => m_TriggerOnce && m_Entered;
+    internal void RestoreUsed() => m_Entered = m_Exited = true;
+
     // --------------------------------------------------------------------
 
     private void Reset()

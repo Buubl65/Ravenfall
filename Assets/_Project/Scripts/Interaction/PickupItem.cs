@@ -17,6 +17,12 @@ public class PickupItem : MonoBehaviour, IInteractable
     private bool taken = false;
     public bool IsTaken => taken;
 
+    internal void RestoreTaken()
+    {
+        taken = true;
+        gameObject.SetActive(false);
+    }
+
     private void Awake()
     {
         Debug.Assert(itemData, $"PickupItem {name} потребує призначеного ItemData", gameObject);
