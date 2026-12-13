@@ -18,15 +18,20 @@ internal static class GameSession
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
-        Items = new Inventory();
-        Documents = new DocumentLog();
-        PlayerDamage = 0;
-        saved.Clear();
+        BeginNewGame();
         bindings.Clear();
         SceneManager.sceneLoaded -= Bind;
         SceneManager.sceneLoaded += Bind;
         SceneManager.sceneUnloaded -= Unbind;
         SceneManager.sceneUnloaded += Unbind;
+    }
+
+    internal static void BeginNewGame()
+    {
+        Items = new Inventory();
+        Documents = new DocumentLog();
+        PlayerDamage = 0;
+        saved.Clear();
     }
 
     private static void Unbind(Scene scene) => bindings.Remove(scene);
