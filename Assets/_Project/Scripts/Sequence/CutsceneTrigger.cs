@@ -11,7 +11,7 @@ public class CutsceneTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player"))
+        if (!other.CompareTag("Player") && !other.GetComponentInParent<PlayerInteractor>())
             return;
 
         if (playOnce && played)
