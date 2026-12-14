@@ -31612,6 +31612,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MIA
       objectReference: {fileID: 0}
+    - target: {fileID: 2664098864995057252, guid: b0fd4aa46ca9f314cb1f42830a88e544, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 824e01499d04f2a488d8411e7d8b26cf, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -88439,7 +88443,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3152299168673772969, guid: 19bf31d3bbff9864496d7d2deb68b0cb, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0010930193
+      value: 0.001093024
       objectReference: {fileID: 0}
     - target: {fileID: 3152299168673772969, guid: 19bf31d3bbff9864496d7d2deb68b0cb, type: 3}
       propertyPath: m_LocalRotation.y
@@ -88447,7 +88451,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3152299168673772969, guid: 19bf31d3bbff9864496d7d2deb68b0cb, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0035789656
+      value: -0.003578975
       objectReference: {fileID: 0}
     - target: {fileID: 4815019680128555458, guid: 19bf31d3bbff9864496d7d2deb68b0cb, type: 3}
       propertyPath: m_Size.x
