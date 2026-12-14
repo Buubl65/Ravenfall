@@ -9,6 +9,24 @@ public class CinemachineZoneTrigger : MonoBehaviour
 
     private readonly HashSet<Collider> occupants = new();
 
+#if UNITY_EDITOR
+    private void OnDrawGizmos()
+    {
+        var previousColor = Gizmos.color;
+        var previousMatrix = Gizmos.matrix;
+        Gizmos.color = Color.cyan;
+
+        foreach (var box in GetComponents<BoxCollider>())
+        {
+            Gizmos.matrix = box.transform.localToWorldMatrix;
+            Gizmos.DrawWireCube(box.center, box.size);
+        }
+
+        Gizmos.matrix = previousMatrix;
+        Gizmos.color = previousColor;
+    }
+#endif
+
     private void Awake()
     {
         Debug.Assert(

@@ -112,4 +112,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SceneMusic
   music: {fileID: 8300000, guid: e75a61b03ef5c3540a67c90065f34251, type: 3}
   volume: 1
-  playOnStart: 0
+  playOnStart: 1
