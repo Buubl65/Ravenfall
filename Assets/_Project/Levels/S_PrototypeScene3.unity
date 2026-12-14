@@ -960,7 +960,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 467250109726245296, guid: de50fe380743939409b2db9f2e4fb4ba, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 535.091
+      value: 544.96704
       objectReference: {fileID: 0}
     - target: {fileID: 467250109726245296, guid: de50fe380743939409b2db9f2e4fb4ba, type: 3}
       propertyPath: m_SizeDelta.y
@@ -968,7 +968,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 467250109726245296, guid: de50fe380743939409b2db9f2e4fb4ba, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 297.5455
+      value: 302.48352
       objectReference: {fileID: 0}
     - target: {fileID: 467250109726245296, guid: de50fe380743939409b2db9f2e4fb4ba, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -978,6 +978,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4080644089188387653, guid: de50fe380743939409b2db9f2e4fb4ba, type: 3}
+      propertyPath: m_Input
+      value: 
+      objectReference: {fileID: 2093450198}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13650,7 +13654,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 32370a359f256704cbb5542223bbca9a, type: 3}
     - target: {fileID: 1027873988846559065, guid: 3d00320d09a8a9847ab67433dd219f73, type: 3}
       propertyPath: volume
-      value: 0.37
+      value: 0.02
       objectReference: {fileID: 0}
     - target: {fileID: 3692229563033235088, guid: 3d00320d09a8a9847ab67433dd219f73, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15101,6 +15105,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2864243126969132003, guid: c4fbc6d01164a954aaa154bef840cced, type: 3}
+      propertyPath: m_PlayerInput
+      value: 
+      objectReference: {fileID: 2093450208}
     - target: {fileID: 8321661947047450036, guid: c4fbc6d01164a954aaa154bef840cced, type: 3}
       propertyPath: m_Name
       value: UIInteractionPrompt
@@ -27994,7 +28002,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6011341161050012017, guid: 3297a4bf94aa96d4ea1f5c6cc07b019b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 535.091
+      value: 544.96704
       objectReference: {fileID: 0}
     - target: {fileID: 6011341161050012017, guid: 3297a4bf94aa96d4ea1f5c6cc07b019b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -28002,7 +28010,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6011341161050012017, guid: 3297a4bf94aa96d4ea1f5c6cc07b019b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 297.5455
+      value: 302.48352
       objectReference: {fileID: 0}
     - target: {fileID: 6011341161050012017, guid: 3297a4bf94aa96d4ea1f5c6cc07b019b, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -33563,6 +33571,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8249213291146306559, guid: a725c31d511173544bbb4c85bdf85c69, type: 3}
+      propertyPath: m_Input
+      value: 
+      objectReference: {fileID: 2093450198}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43392,6 +43404,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 777f53e6e78ac3c42ba7a86f8f552e15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIInput
+--- !u!114 &2093450208 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3522213645855003120, guid: 43b5be3976ab6d74b8d4de2ed9965008, type: 3}
+  m_PrefabInstance: {fileID: 138851404}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
 --- !u!1001 &2094484617
 PrefabInstance:
   m_ObjectHideFlags: 0
