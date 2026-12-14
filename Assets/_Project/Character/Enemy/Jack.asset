@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269568e72af480642b00e9e7d1da86e5, type: 3}
+  m_Name: Jack
+  m_EditorClassIdentifier: Assembly-CSharp::Ravenfall.Enemies.EnemyData
+  health: 100
+  damage: 20
+  walk: 0.8
+  chase: 1.65
+  turn: 150
+  stoppingDistance: 0.35
+  sight: 9
+  pursuit: 16
+  searchSeconds: 5
+  fieldOfView: 115
+  idlePause: 2
+  idleTurnAngle: 90
+  idleTurnSpeed: 45
+  obstacles:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  reach: 1.45
+  cooldown: 2.4
+  alert:
+    clip: {fileID: 8300000, guid: ebc42dd7a3fd0dd469f71679f046ecea, type: 3}
+    minVolume: 0.68
+    maxVolume: 0.9
+    minPitch: 0.91
+    maxPitch: 1.06
+  swing:
+    clip: {fileID: 8300000, guid: 5f4f0c2719565dd419689da0290b9876, type: 3}
+    minVolume: 0.68
+    maxVolume: 0.9
+    minPitch: 0.91
+    maxPitch: 1.06
+  impact:
+    clip: {fileID: 8300000, guid: 95bbb6818d45f2240a7382f01e056708, type: 3}
+    minVolume: 0.68
+    maxVolume: 0.9
+    minPitch: 0.91
+    maxPitch: 1.06
+  step:
+    clip: {fileID: 8300000, guid: 521fa99c33bdc0f49866ce6e2a877c9b, type: 3}
+    minVolume: 0.22
+    maxVolume: 0.35
+    minPitch: 0.91
+    maxPitch: 1.06
+  hurt:
+    clip: {fileID: 8300000, guid: 89942042d41241d41a35ae9528dc1dae, type: 3}
+    minVolume: 0.68
+    maxVolume: 0.9
+    minPitch: 0.91
+    maxPitch: 1.06
+  death:
+    clip: {fileID: 8300000, guid: 7f84f515707c63f45983e63a65abf310, type: 3}
+    minVolume: 0.68
+    maxVolume: 0.9
+    minPitch: 0.91
+    maxPitch: 1.06

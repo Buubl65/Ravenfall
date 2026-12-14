@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_Name: W6_2_5_N_000
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 30
+    topology: 0
+    firstVertex: 0
+    vertexCount: 11
+    localAABB:
+      m_Center: {x: -25.917538, y: 23.060925, z: -4.7282805E-13}
+      m_Extent: {x: 0.10311699, y: 0.15096569, z: 8.015721E-14}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes:
+  m_RootBoneNameHash: 0
+  m_MeshCompression: 0
+  m_StreamCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexBuffer: 0000010002000200010003000000040001000500040000000500060004000700060005000800070005000000080005000900070008000a0008000000
+  m_Skin: []
+  m_VertexData:
+    m_CurrentChannels: 43
+    m_VertexCount: 11
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 32
+      format: 0
+      dimension: 4
+    m_Streams:
+    - channelMask: 43
+      offset: 0
+      stride: 48
+      dividerOp: 0
+      frequency: 0
+    - channelMask: 0
+      offset: 0
+      stride: 0
+      dividerOp: 0
+      frequency: 0
+    - channelMask: 0
+      offset: 0
+      stride: 0
+      dividerOp: 0
+      frequency: 0
+    - channelMask: 0
+      offset: 0
+      stride: 0
+      dividerOp: 0
+      frequency: 0
+    m_DataSize: 528
+    _typelessdata: b850cfc16114b841d60dddaa0000000000000000000080bf0000403f0000003fffffae3c0bf17f3f00000000000080bfef83cec16114b841d60dddaa0000000000000000000080bf0000403ff8ffc13e000000000000803f00000000000080bfb850cfc19847b74106eef4aa0000000000000000000080bf0000203f0000003f000000000000803f00000000000080bfef83cec19847b74106eef4aa0000000000000000000080bf0000203ff8ffc13e000000000000803f00000000000080bfef83cec129e1b841e80303ab0000000000000000000080bf0000603ff8ffc13e5103033ce8fd7f3f00000000000080bfb850cfc129e1b841e80303ab0000000000000000000080bf0000603ffcff003f33fa813cc0f77f3f00000000000080bfef83cec1f3b1b941caa61bab0000000000000000000080bf04007f3ff8ffc13e000000000000803f00000000000080bfb850cfc1f3b1b941caa61bab0000000000000000000080bf04007f3ffcff003f000000000000803f00000000000080bf801dd0c129e1b841e80303ab0000000000000000000080bf0000603ffcff203f87b0cb3cbdeb7f3f00000000000080bf801dd0c1f3b1b941caa61bab0000000000000000000080bf04007f3ffcff203f000000000000803f00000000000080bf4d2ad0c16114b841d60dddaa0000000000000000000080bf0000403ffcff203f518a7f3d56807f3f00000000000080bf
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data:
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data:
+      m_BitSize: 0
+    m_BindPoses:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data:
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data:
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data:
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+    m_Colors:
+      m_NumItems: 0
+      m_Data:
+      m_BitSize: 0
+  m_LocalAABB:
+    m_Center: {x: -25.917538, y: 23.060925, z: -4.7282805E-13}
+    m_Extent: {x: 0.10311699, y: 0.15096569, z: 8.015721E-14}
+  m_MeshUsageFlags: 0
+  m_MeshOptimized: 1

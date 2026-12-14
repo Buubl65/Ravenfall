@@ -6,7 +6,29 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Levels/MainMenu.unity
+    guid: 34da1704b6610474894fb3074b76d884
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Project/Levels/CinemaBoxOffice.unity
+    guid: 89aaeaf791aee4d45a601d622de43e75
+  - enabled: 1
+    path: Assets/_Project/Levels/S_PrototypeLevel2.unity
+    guid: aa572f68a85df9c47b8b008b4cae778a
+  - enabled: 1
+    path: Assets/_Project/Levels/S_PrototypeLevel4.unity
+    guid: 8ff951ef29abf9946a9468f4376b95d5
+  - enabled: 1
+    path: Assets/_Project/Levels/S_PrototypeScene3.unity
+    guid: 29380620ca32c464ea10d60a1fd3af24
+  - enabled: 1
+    path: Assets/_Project/Levels/S_test.unity
+    guid: d5e55e2941f4c6342a687ba8ad7e771d
+  - enabled: 1
+    path: Assets/_Project/Levels/S_testLvl.unity
+    guid: 506ea011690f4e94f8cafdc4067f6a7b
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
